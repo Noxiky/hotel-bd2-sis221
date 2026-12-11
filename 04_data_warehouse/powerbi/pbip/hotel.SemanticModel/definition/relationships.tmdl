@@ -1,0 +1,37 @@
+relationship e930fcb9-1e4d-43ac-9e4e-7d10f2abd06d
+	fromColumn: fact_reservas.id_dim_tiempo
+	toColumn: dim_tiempo.id_dim_tiempo
+
+relationship ab5c7cbc-f0f4-41d2-8931-114b0b345fe6
+	isActive: false
+	fromColumn: fact_reservas.id_dim_tiempo_reserva
+	toColumn: dim_tiempo.id_dim_tiempo
+
+relationship 67730802-bab8-43db-b609-a6ed189beecf
+	fromColumn: fact_reservas.id_dim_huesped
+	toColumn: dim_huesped.id_dim_huesped
+
+relationship 3e351e36-a229-4482-aaa7-c6f9c7f31ae0
+	fromColumn: fact_reservas.id_dim_habitacion
+	toColumn: dim_habitacion.id_dim_habitacion
+
+relationship 17e3c496-a7f5-476a-8bf6-fbd441fd7f16
+	fromColumn: fact_reservas.id_dim_tipo
+	toColumn: dim_tipo_habitacion.id_dim_tipo
+
+relationship 1178b80c-5758-40cc-829b-49755ae2edcf
+	fromColumn: fact_reservas.id_dim_estado
+	toColumn: dim_estado_reserva.id_dim_estado
+
+relationship 37bc7b93-16d9-4b1f-bb41-7cd344f70249
+	fromColumn: fact_ocupacion_diaria.id_dim_tiempo
+	toColumn: dim_tiempo.id_dim_tiempo
+
+relationship 99ff3731-694c-4170-bbf5-e8446f173011
+	fromColumn: fact_ocupacion_diaria.id_dim_habitacion
+	toColumn: dim_habitacion.id_dim_habitacion
+
+relationship 1f187e08-9365-4c38-89de-925592df3498
+	fromColumn: fact_ocupacion_diaria.id_dim_tipo
+	toColumn: dim_tipo_habitacion.id_dim_tipo
+

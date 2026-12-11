@@ -1,0 +1,48 @@
+table dim_estado_reserva
+	lineageTag: e6acb243-d39f-4864-8212-6c458542c965
+
+	column id_dim_estado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2cceba5-1b02-4e5e-b682-0e7a6826a6ae
+		summarizeBy: none
+		sourceColumn: id_dim_estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado
+		dataType: string
+		lineageTag: 9fd2daec-bc22-405d-a431-04b126438795
+		summarizeBy: none
+		sourceColumn: estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column descripcion
+		dataType: string
+		lineageTag: 260a431d-8fa9-4c48-b54e-d482e4f364a7
+		summarizeBy: none
+		sourceColumn: descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column grupo
+		dataType: string
+		lineageTag: 66b6f30b-c767-4791-9858-067844f113c6
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_estado_reserva = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="dim_estado_reserva"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Table
+

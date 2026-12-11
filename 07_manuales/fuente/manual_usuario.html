@@ -1,0 +1,211 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Manual de Usuario · HOTEL</title><link rel="stylesheet" href="estilo.css"></head><body><section class="portada">
+<div><img class="logo" src="logo_ucb.png" alt="UCB"></div>
+<div><div class="marca">HOTEL</div>
+<div class="kicker">Proyecto integrador · Base de Datos II (SIS-221)</div>
+<div class="titulo">Manual de Usuario</div><div class="sub">Cómo usar el sistema según tu perfil: huésped, recepción y administración</div></div>
+<div><table>
+<tr><td style="width:34mm;color:#5d655f">Dirigido a</td><td>Huéspedes, recepcionistas y administradores del hotel</td></tr>
+<tr><td style="color:#5d655f">Integrantes</td><td>Anton Jimenez · Kael Lopez · Jhon Huayhua</td></tr>
+<tr><td style="color:#5d655f">Institución</td><td>Universidad Católica Boliviana «San Pablo» · La Paz · Semestre 2-2026</td></tr>
+<tr><td style="color:#5d655f">Versión</td><td>1.0 · diciembre de 2026</td></tr>
+<tr><td style="color:#5d655f">Repositorio</td><td><span class="mono">github.com/Noxiky/hotel-bd2-sis221</span> (rama <span class="mono">main</span>)</td></tr>
+</table></div>
+<div class="pie">Sistema de gestión de un hotel de una sola sede: operación transaccional en PostgreSQL, análisis en un Data Warehouse con Power BI y datos documentales en MongoDB, integrados en una aplicación web por perfiles.</div>
+</section><h1 class="sin-salto" style="break-before:page">Contenido</h1><div class="indice"><div class="n1">1. Qué es HOTEL y quién lo usa</div><div class="n1">2. Acceso y navegación</div><div class="n2">2.1 Ingresar y crear cuenta</div><div class="n2">2.2 Pantalla y menú</div><div class="n2">2.3 Herramientas comunes</div><div class="n1">3. Guías del huésped</div><div class="n2">3.1 Reservar una habitación</div><div class="n2">3.2 Mis reservas y cancelación</div><div class="n2">3.3 Billetera</div><div class="n2">3.4 Reseñas</div><div class="n2">3.5 Mensajes</div><div class="n1">4. Guías de recepción</div><div class="n2">4.1 Tablero</div><div class="n2">4.2 Ingreso, salida y limpieza</div><div class="n2">4.3 Recargas, retiros y reservas para un huésped</div><div class="n2">4.4 Asignar personal con plazo</div><div class="n2">4.5 Reportar una incidencia con fotos</div><div class="n2">4.6 Mensajes y reseñas</div><div class="n1">5. Guías de administración</div><div class="n2">5.1 Resumen y simulación de un día</div><div class="n2">5.2 Repetir un día</div><div class="n2">5.3 Personal</div><div class="n2">5.4 Mantenimiento</div><div class="n2">5.5 Cuentas, clientes y ajustes</div><div class="n1">6. Reglas y flujos operativos</div><div class="n1">7. Ayuda rápida</div><div class="n2">7.1 Preguntas frecuentes</div><div class="n2">7.2 Mensajes de error</div><div class="n2">7.3 Soporte</div></div><h1>1. Qué es HOTEL y quién lo usa</h1>
+<p>HOTEL es la aplicación web del hotel. Con ella los huéspedes reservan y pagan con su billetera, recepción atiende la operación diaria y administración controla el personal, el mantenimiento y los resultados. Se usa desde el navegador de una computadora o de un celular conectado a la red del hotel, en la dirección que indique el personal de sistemas (en el equipo del hotel: <span class="mono">http://localhost:3000</span>).</p>
+<table><tr><th>Perfil</th><th>Quién es</th><th>Qué hace en el sistema</th></tr>
+<tr><td><b>Huésped</b></td><td>Cliente del hotel con cuenta propia</td><td>Reserva y cancela, consulta su saldo, escribe a recepción y deja reseñas</td></tr>
+<tr><td><b>Recepción</b></td><td>Personal del mostrador</td><td>Registra ingresos y salidas, recibe efectivo, atiende mensajes, reporta incidencias y asigna tareas al personal de piso</td></tr>
+<tr><td><b>Administración</b></td><td>Gerencia del hotel</td><td>Todo lo de recepción, más personal, mantenimiento, cuentas, habitaciones y tarifas, indicadores y simulación</td></tr>
+<tr><td>Personal de piso</td><td>Limpieza, mantenimiento y conserjería</td><td>No usa el sistema: recepción o administración le asignan tareas con plazo y registran cuándo terminan</td></tr>
+</table>
+<div class="caja"><b>Colores con un solo significado</b><span class="chip c-verde">verde</span> correcto o disponible · <span class="chip c-amar">amarillo</span> aviso o por vencer · <span class="chip c-rojo">rojo</span> error, alerta o vencido · <span class="chip c-azul">azul</span> información u ocupado.</div><h1>2. Acceso y navegación</h1>
+<h2>2.1 Ingresar y crear cuenta</h2>
+<figure><img src="capturas/01_ingreso.png" style="width:88%"><figcaption>Pantalla de ingreso. Pestañas «Ingresar» y «Crear cuenta».</figcaption></figure>
+<ol class="pasos">
+<li>Abrir la dirección del sistema en el navegador.</li>
+<li>En <b>Ingresar</b>, escribir el correo y la contraseña y pulsar <b>Ingresar</b>. Cada ingreso abre la pantalla principal del perfil.</li>
+<li>Un cliente nuevo usa <b>Crear cuenta</b>: nombres, apellidos, documento, correo, teléfono y contraseña. La cuenta creada así siempre es de huésped; las cuentas del personal las crea administración.</li>
+</ol>
+<div class="caja aviso"><b>Bloqueo por seguridad</b>Después de 5 contraseñas incorrectas seguidas la cuenta queda BLOQUEADA. Solo administración puede desbloquearla (sección 5.5). El mensaje de error indica en qué intento se está («Intento 3 de 5»).</div>
+<h2>2.2 Pantalla y menú</h2>
+<p>A la izquierda está el menú del perfil; arriba, el título de la sección y las herramientas; abajo a la izquierda, el nombre del usuario y el botón para <b>salir</b>. Los números junto a un ítem del menú indican pendientes (mensajes sin leer, reseñas por escribir, incidencias abiertas).</p>
+<table><tr><th>Perfil</th><th>Menú</th></tr>
+<tr><td>Huésped</td><td>Inicio · Reservar · Mis reservas · Billetera · Reseñas · Mensajes</td></tr>
+<tr><td>Recepción</td><td>Tablero · Personal · Huéspedes · Mensajes · Incidencias · Reseñas</td></tr>
+<tr><td>Administración</td><td><i>Gestión:</i> Resumen · Repetir un día · Mantenimiento · Clientes · Cuentas · Ajustes. <i>Operación:</i> las mismas secciones de recepción</td></tr>
+</table>
+<figure><img src="capturas/h_inicio.png" style="width:80%"><figcaption>Inicio del huésped: saldo de la billetera, próxima llegada y estancias anteriores.</figcaption></figure>
+<h2>2.3 Herramientas comunes</h2>
+<table><tr><th>Herramienta</th><th>Dónde</th><th>Para qué</th></tr>
+<tr><td>Reloj del hotel</td><td>Arriba a la derecha</td><td>Fecha y hora con que el sistema aplica las reglas (ingreso desde las 14:00, reembolsos)</td></tr>
+<tr><td>Buscador <b>Ctrl K</b></td><td>Arriba, en recepción y administración</td><td>Una sola caja busca reservas (<span class="mono">#123</span>), personas (nombre, documento, correo), habitaciones y fechas (<span class="mono">20/11</span>)</td></tr>
+<tr><td>Origen de los datos</td><td>Ícono de base de datos junto al reloj</td><td>Muestra sobre la pantalla de qué tablas y colecciones salen los datos (por ejemplo, Mensajes → colección <span class="mono">conversaciones</span>)</td></tr>
+<tr><td>Tema claro u oscuro</td><td>Ícono de luna o sol</td><td>Cambia entre el tema noche y el tema marfil</td></tr>
+<tr><td>Actualización en vivo</td><td>Automática</td><td>Si otra persona cambia algo (una reserva, un ingreso), las pantallas abiertas se actualizan solas</td></tr>
+</table>
+<figure><img src="capturas/a_clientes_origen.png" style="width:80%"><figcaption>Origen de los datos activado en la pantalla Clientes de administración.</figcaption></figure><h1>3. Guías del huésped</h1>
+<h2>3.1 Reservar una habitación</h2>
+<ol class="pasos">
+<li>Revisar el saldo en <b>Inicio</b> o <b>Billetera</b>: la reserva se paga completa con la billetera al confirmarla.</li>
+<li>Abrir <b>Reservar</b> y elegir la cantidad de <b>personas</b> con los botones − y +.</li>
+<li>En el calendario, tocar el día de llegada y luego el de salida. La línea bajo cada día indica cupo: verde con cupo, amarillo últimas habitaciones, rojo lleno.</li>
+<li>En el paso 2, elegir la habitación en el edificio 3D o en la lista de botones; cada habitación indica su vista (Illimani, Zona Sur, avenida, El Alto).</li>
+<li>Revisar la ficha: tipo, capacidad, orientación, ruido, reseñas y el <b>total = tarifa × noches</b>. Pulsar <b>Reservar la …</b>.</li>
+<li>La reserva aparece como <span class="chip c-azul">CONFIRMADA</span> en <b>Mis reservas</b> y el pago como movimiento <b>PAGO</b> en la Billetera.</li>
+</ol>
+<figure><img src="capturas/h_reservar_paso2.png" style="width:78%"><figcaption>Paso 1: fechas elegidas (15 → 17 de diciembre, 2 noches) y paso 2: el edificio con las habitaciones libres en verde.</figcaption></figure>
+<figure><img src="capturas/h_reservar_paso3.png" style="width:80%"><figcaption>Paso 3: ficha de la habitación 201 con su vista, reseñas y el total (Bs 260 × 2 noches = Bs 520).</figcaption></figure>
+<div class="caja aviso"><b>Si el saldo no alcanza</b>El sistema muestra «Saldo insuficiente» y no se crea la reserva: no queda nada a medias. Hay que pedir una recarga en recepción.</div>
+<h2>3.2 Mis reservas y cancelación</h2>
+<p><b>Mis reservas</b> lista las reservas con su estado: <span class="chip c-azul">CONFIRMADA</span>, <span class="chip c-verde">EN CURSO</span>, <span class="chip c-gris">FINALIZADA</span>, <span class="chip c-gris">CANCELADA</span> o <span class="chip c-rojo">NO PRESENTADA</span>.</p>
+<ol class="pasos">
+<li>En la reserva CONFIRMADA pulsar <b>Cancelar reserva</b>.</li>
+<li>El sistema muestra cuánto se devuelve: <b>100 %</b> si faltan 48 horas o más para las 14:00 del día de llegada, <b>50 %</b> si faltan menos. Después de las 14:00 del día de llegada ya no se puede cancelar.</li>
+<li>Confirmar. El reembolso entra a la billetera como movimiento <b>REEMBOLSO</b>.</li>
+</ol>
+<figure><img src="capturas/h_reservas.png" style="width:85%"><figcaption>Mis reservas del huésped.</figcaption></figure>
+<h2>3.3 Billetera</h2>
+<p>Muestra el saldo y todos los movimientos: <b>RECARGA</b> y <b>RETIRO</b> (en efectivo, en recepción), <b>PAGO</b> de reservas y <b>REEMBOLSO</b> de cancelaciones. El huésped no puede cargarse saldo a sí mismo: las recargas se hacen en el mostrador. Los movimientos no se editan ni se borran.</p>
+<figure><img src="capturas/h_billetera.png" style="width:85%"><figcaption>Billetera: saldo y movimientos.</figcaption></figure>
+<h2>3.4 Reseñas</h2>
+<ol class="pasos">
+<li>Después de una estadía <b>FINALIZADA</b>, la sección <b>Reseñas</b> muestra cuántas se pueden escribir (número en el menú).</li>
+<li>Calificar de 1 a 5 en general y en cada aspecto (limpieza, atención, comodidad, silencio, desayuno), escribir un comentario, elegir etiquetas y adjuntar hasta 4 fotos.</li>
+<li>Pulsar <b>Publicar</b>. Hay una sola reseña por reserva; el hotel puede responderla y la respuesta aparece debajo.</li>
+</ol>
+<figure><img src="capturas/h_resenas.png" style="width:85%"><figcaption>Reseñas del huésped: estadías por reseñar y reseñas publicadas.</figcaption></figure>
+<h2>3.5 Mensajes</h2>
+<p>Para escribir a recepción: <b>Mensajes</b> → <b>Nuevo mensaje</b>, escribir un asunto y el mensaje, y enviar. Las respuestas aparecen en el mismo hilo; el número en el menú indica mensajes sin leer.</p>
+<figure><img src="capturas/h_mensajes.png" style="width:85%"><figcaption>Mensajes del huésped con recepción.</figcaption></figure><h1>4. Guías de recepción</h1>
+<h2>4.1 Tablero</h2>
+<p>Es la pantalla principal del mostrador. Arriba muestra lo que hay que resolver (llegadas, salidas vencidas, habitaciones en limpieza, tareas, incidencias abiertas y mensajes sin responder); al tocar una tarjeta se resaltan esas habitaciones. Debajo están los indicadores del día y las habitaciones por piso con su estado.</p>
+<figure><img src="capturas/r_tablero.png" style="width:80%"><figcaption>Tablero de recepción, vista Plano. Una salida vencida en rojo, incidencias en amarillo, mensajes en azul.</figcaption></figure>
+<p>Tres vistas: <b>Plano</b> (tarjetas por piso), <b>Edificio 3D</b> y <b>Calendario</b> (habitaciones por día; con zoom muestra horas, limpiezas, tareas y mantenimientos).</p>
+<figure><img src="capturas/r_tablero_calendario.png" style="width:80%"><figcaption>Vista Calendario del tablero.</figcaption></figure>
+<h2>4.2 Ingreso, salida y limpieza</h2>
+<p>Tocar una habitación abre su <b>ficha</b> con acciones rápidas. Los botones que no corresponden al estado actual aparecen apagados con el motivo («Nadie llega hoy», «Sin huésped»).</p>
+<figure><img src="capturas/r_ficha_301.png" style="width:80%"><figcaption>Ficha de la habitación 301: incidencia abierta, acciones rápidas, reseñas, vista e historial de estados con su responsable.</figcaption></figure>
+<table><tr><th>Operación</th><th>Pasos</th><th>Resultado</th></tr>
+<tr><td><b>Registrar ingreso</b></td><td>Ficha de la habitación con llegada hoy → Registrar ingreso → escribir el documento del titular → confirmar. Solo desde las 14:00.</td><td>Reserva <span class="chip c-verde">EN CURSO</span>, habitación <span class="chip c-azul">OCUPADA</span></td></tr>
+<tr><td><b>Registrar salida</b></td><td>Ficha de la habitación ocupada → Registrar salida → confirmar. Hasta las 12:00 del día de salida; después aparece como salida vencida.</td><td>Reserva <span class="chip c-gris">FINALIZADA</span>, habitación <span class="chip c-amar">EN LIMPIEZA</span></td></tr>
+<tr><td><b>Terminar limpieza</b></td><td>Ficha → Terminar limpieza (o terminar la tarea del empleado en Personal).</td><td>Habitación <span class="chip c-verde">DISPONIBLE</span></td></tr>
+</table>
+<h2>4.3 Recargas, retiros y reservas para un huésped</h2>
+<ol class="pasos">
+<li>Abrir <b>Huéspedes</b> y buscar por nombre, documento o correo (o con <b>Ctrl K</b>).</li>
+<li>Tocar al huésped: se abre su ficha con la billetera, sus reservas y sus movimientos.</li>
+<li>Elegir el monto (Bs 50, 100, 200, 500, 1.000) y pulsar <b>Recargar</b> al recibir el efectivo, o <b>Retirar</b> para devolverlo. El retiro no puede dejar el saldo en negativo.</li>
+<li><b>Reservar para este huésped</b> abre el mismo flujo de reserva; el pago sale de su billetera.</li>
+<li>Un cliente sin cuenta se registra con <b>Registrar huésped</b>.</li>
+</ol>
+<figure><img src="capturas/r_ficha_huesped.png" style="width:80%"><figcaption>Ficha de la huésped Monica Aguilar: saldo Bs 140, montos de recarga, reservas y movimientos.</figcaption></figure>
+<h2>4.4 Asignar personal con plazo</h2>
+<ol class="pasos">
+<li>En la ficha de la habitación pulsar <b>Asignar personal</b> (o <b>Asignar tarea</b> en la sección Personal).</li>
+<li>Elegir la tarea: <b>Limpieza</b>, <b>Mantenimiento</b> (solo administración) o <b>Conserjería</b> (equipaje, pedidos, encargos).</li>
+<li>Elegir un empleado libre del cargo correspondiente; cada uno muestra su turno y su porcentaje de tareas a tiempo.</li>
+<li>Elegir el plazo: conserjería de 10 min a 1 h, limpieza de 20 min a 2 h, mantenimiento de 1 h a 1 día. Escribir una nota opcional y pulsar <b>Asignar</b>.</li>
+<li>La tarjeta de la habitación muestra quién trabaja y cuánto le queda: <span class="chip c-verde">en plazo</span>, <span class="chip c-amar">por vencer</span>, <span class="chip c-rojo">vencida</span>. Al terminar, pulsar <b>Terminar</b> en Personal.</li>
+</ol>
+<figure><img src="capturas/r_asignar_tarea.png" style="width:80%"><figcaption>Asignar personal a la habitación 301: tarea, empleado libre, plazo y nota.</figcaption></figure>
+<div class="caja"><b>Reglas</b>Un empleado no puede tener dos tareas abiertas; la tarea debe corresponder a su cargo; la limpieza solo se asigna a una habitación EN LIMPIEZA. Al terminar una limpieza la habitación queda DISPONIBLE.</div>
+<h2>4.5 Reportar una incidencia con fotos</h2>
+<ol class="pasos">
+<li>Ficha de la habitación → <b>Reportar incidencia</b>.</li>
+<li>Elegir la categoría (plomería, electricidad, climatización, mobiliario, cerradura, limpieza, ruido, otro) y la gravedad (baja, media, alta). La gravedad <b>alta</b> marca la habitación en rojo en el tablero.</li>
+<li>Escribir un título y el detalle, y adjuntar hasta 4 fotos (JPG, PNG o WebP).</li>
+<li>Pulsar <b>Registrar</b>. La incidencia aparece en <b>Incidencias</b> con su historial; administración la atiende programando un mantenimiento.</li>
+</ol>
+<figure><img src="capturas/r_reportar_incidencia.png" style="width:80%"><figcaption>Formulario de incidencia: categoría, gravedad, título, detalle y fotos.</figcaption></figure>
+<figure><img src="capturas/r_incidencia_detalle.png" style="width:80%"><figcaption>Sección Incidencias con el detalle de una incidencia abierta.</figcaption></figure>
+<h2>4.6 Mensajes y reseñas</h2>
+<p><b>Mensajes</b> lista las conversaciones de los huéspedes con su contador de no leídos; se responde escribiendo en el hilo. <b>Reseñas</b> muestra las opiniones publicadas, con sus notas por aspecto, y permite responder en nombre del hotel.</p>
+<div class="dos"><figure><img src="capturas/r_mensajes.png" style="width:80%"><figcaption>Mensajes de recepción.</figcaption></figure><figure><img src="capturas/r_resenas.png" style="width:80%"><figcaption>Reseñas recibidas.</figcaption></figure></div><h1>5. Guías de administración</h1>
+<h2>5.1 Resumen y simulación de un día</h2>
+<p>El <b>Resumen</b> reúne ocupación de hoy, ingreso neto de 30 días, calificación promedio, pendientes, la ocupación de los próximos días, el ingreso por mes y la actividad en vivo.</p>
+<figure><img src="capturas/a_resumen.png" style="width:80%"><figcaption>Resumen de administración con el panel «Simular un día».</figcaption></figure>
+<ol class="pasos">
+<li>En <b>Simular un día</b>, elegir la duración (el día en 1, 2 o 5 minutos) y pulsar <b>Simular 1 día</b>.</li>
+<li>El sistema ejecuta 24 horas de operación (reservas, recargas, retiros, ingresos, salidas, limpiezas con personal, mantenimientos, cancelaciones, incidencias, mensajes y reseñas) con los mismos procedimientos que usa el personal.</li>
+<li>La barra inferior permite <b>Detener</b> en cualquier momento, desde cualquier pantalla, o con la tecla <b>Esc</b>.</li>
+<li>Al terminar: <b>Conservar</b> guarda todo lo simulado; <b>Deshacer todo</b> deja la base exactamente como estaba antes, incluida la hora del hotel.</li>
+</ol>
+<h2>5.2 Repetir un día</h2>
+<p>Reproduce un día ya ocurrido hora por hora, solo para consulta: el edificio y las tarjetas cambian de color según el estado de cada habitación y la tira de 24 horas se puede arrastrar. No modifica ningún dato.</p>
+<figure><img src="capturas/a_repeticion.png" style="width:80%"><figcaption>Repetir un día.</figcaption></figure>
+<h2>5.3 Personal</h2>
+<ol class="pasos">
+<li>En <b>Personal</b> → <b>Nuevo empleado</b>: nombres, apellidos, documento, teléfono, cargo (limpieza, mantenimiento o conserjería) y turno (mañana, tarde o noche).</li>
+<li>El equipo aparece agrupado por cargo con su estado (libre u ocupado), su turno y su porcentaje de tareas terminadas a tiempo en los últimos 30 días.</li>
+<li>El botón de encendido de cada empleado lo da de baja o lo reactiva; un empleado inactivo no recibe tareas.</li>
+<li>Arriba: tareas abiertas, empleados libres, tareas vencidas y porcentaje a tiempo del equipo.</li>
+</ol>
+<figure><img src="capturas/a_personal.png" style="width:80%"><figcaption>Personal: indicadores, tareas abiertas y equipo por cargo.</figcaption></figure>
+<h2>5.4 Mantenimiento</h2>
+<p>Para programar: elegir la habitación, el tipo de mantenimiento (pintura, plomería…) y las fechas. El sistema rechaza fechas que se crucen con reservas activas u otro mantenimiento. Durante el mantenimiento la habitación no se puede reservar; <b>Finalizar</b> la devuelve a DISPONIBLE. Una incidencia se atiende desde aquí convirtiéndola en mantenimiento.</p>
+<figure><img src="capturas/a_mantenimiento.png" style="width:80%"><figcaption>Mantenimiento: indicadores y habitaciones por piso para programar.</figcaption></figure>
+<h2>5.5 Cuentas, clientes y ajustes</h2>
+<table><tr><th>Sección</th><th>Uso</th></tr>
+<tr><td><b>Cuentas</b></td><td>Lista de cuentas con filtros por rol y estado; <b>Nueva cuenta</b> crea cuentas del personal; <b>Desbloquear</b> reabre una cuenta BLOQUEADA; la pestaña <b>Registro de acceso</b> muestra los ingresos exitosos y fallidos</td></tr>
+<tr><td><b>Clientes</b></td><td>Lo que dicen y hacen los huéspedes: calificación por aspecto y por tipo de habitación, etiquetas más usadas, búsquedas sin disponibilidad (datos de MongoDB)</td></tr>
+<tr><td><b>Ajustes</b></td><td>Pestañas: <b>Pisos y habitaciones</b> (agregar piso o habitación, retirar de servicio o reactivar), <b>Tipos y tarifas</b> (capacidad y tarifa por noche), <b>Tipos de mantenimiento</b> y datos del hotel</td></tr>
+</table>
+<div class="dos"><figure><img src="capturas/a_cuentas.png" style="width:80%"><figcaption>Cuentas: filtros, estados y Nueva cuenta.</figcaption></figure><figure><img src="capturas/a_ajustes.png" style="width:80%"><figcaption>Ajustes: pisos y habitaciones.</figcaption></figure></div>
+<figure><img src="capturas/a_clientes.png" style="width:80%"><figcaption>Clientes: calificación por tipo de habitación, aspectos, silencio por habitación y etiquetas (MongoDB).</figcaption></figure><h1>6. Reglas y flujos operativos</h1>
+<h2>Estados de una habitación</h2>
+<table><tr><th>Estado</th><th>Significa</th><th>Cambia a</th></tr>
+<tr><td><span class="chip c-verde">DISPONIBLE</span></td><td>Lista para recibir huésped</td><td>OCUPADA (ingreso) · MANTENIMIENTO · FUERA DE SERVICIO</td></tr>
+<tr><td><span class="chip c-azul">OCUPADA</span></td><td>Hay un huésped alojado</td><td>EN LIMPIEZA (salida)</td></tr>
+<tr><td><span class="chip c-amar">EN LIMPIEZA</span></td><td>El huésped salió; falta limpiar</td><td>DISPONIBLE (terminar limpieza) · MANTENIMIENTO</td></tr>
+<tr><td><span class="chip c-amar">MANTENIMIENTO</span></td><td>En reparación programada</td><td>DISPONIBLE (finalizar) · FUERA DE SERVICIO</td></tr>
+<tr><td><span class="chip c-rojo">FUERA DE SERVICIO</span></td><td>Retirada por administración</td><td>DISPONIBLE (reactivar)</td></tr>
+</table>
+<h2>Ciclo de una reserva</h2>
+<p><b>CONFIRMADA</b> (pagada al reservar) → <b>EN CURSO</b> (ingreso) → <b>FINALIZADA</b> (salida). Desde CONFIRMADA también puede pasar a <b>CANCELADA</b> (con reembolso) o a <b>NO PRESENTADA</b> (si el huésped no llega hasta las 23:59 del día de llegada; sin reembolso).</p>
+<h2>Horarios y dinero</h2>
+<table><tr><th>Regla</th><th>Detalle</th></tr>
+<tr><td>Ingreso</td><td>Desde las 14:00 del día de llegada, con el documento del titular</td></tr>
+<tr><td>Salida</td><td>Hasta las 12:00 del día de salida</td></tr>
+<tr><td>Pago</td><td>Completo con la billetera al confirmar la reserva; un solo pago por reserva</td></tr>
+<tr><td>Reembolso</td><td>100 % con 48 horas o más de anticipación; 50 % con menos; 100 % si cancela el hotel</td></tr>
+<tr><td>Saldo</td><td>Nunca negativo; recargas y retiros solo en efectivo en recepción</td></tr>
+<tr><td>Estadía</td><td>Hasta 30 noches; la cantidad de personas no puede superar la capacidad del tipo</td></tr>
+<tr><td>Reseña</td><td>Una por reserva finalizada</td></tr>
+</table>
+<div style="break-inside:avoid"><h2>Permisos por perfil</h2>
+<table><tr><th>Acción</th><th>Huésped</th><th>Recepción</th><th>Administración</th></tr>
+<tr><td>Reservar</td><td>para sí</td><td>para cualquier huésped</td><td>para cualquier huésped</td></tr>
+<tr><td>Cancelar</td><td>sus reservas</td><td>sí</td><td>sí</td></tr>
+<tr><td>Recargar y retirar</td><td>no</td><td>sí</td><td>sí</td></tr>
+<tr><td>Ingreso, salida, terminar limpieza</td><td>no</td><td>sí</td><td>sí</td></tr>
+<tr><td>Asignar limpieza o conserjería</td><td>no</td><td>sí</td><td>sí</td></tr>
+<tr><td>Asignar mantenimiento, programar mantenimiento</td><td>no</td><td>no</td><td>sí</td></tr>
+<tr><td>Reportar incidencia</td><td>no</td><td>sí</td><td>sí</td></tr>
+<tr><td>Registrar empleados, desbloquear cuentas, tarifas y habitaciones</td><td>no</td><td>no</td><td>sí</td></tr>
+<tr><td>Simular y repetir un día</td><td>no</td><td>no</td><td>sí</td></tr>
+</table></div><h1>7. Ayuda rápida</h1>
+<h2>7.1 Preguntas frecuentes</h2>
+<table><tr><th style="width:36%">Pregunta</th><th>Respuesta</th></tr>
+<tr><td>Olvidé mi contraseña o mi cuenta está bloqueada</td><td>Pedir a administración que la desbloquee (Cuentas). Por seguridad, el sistema no muestra ni envía contraseñas.</td></tr>
+<tr><td>No me deja reservar</td><td>Revisar el saldo (Billetera) y que las fechas tengan cupo (línea verde o amarilla bajo el día). Si el día está en rojo, elegir otras fechas.</td></tr>
+<tr><td>¿Cómo cargo saldo?</td><td>En recepción, en efectivo. El movimiento RECARGA aparece al instante en la billetera.</td></tr>
+<tr><td>¿Cuánto me devuelven si cancelo?</td><td>100 % si faltan 48 horas o más para las 14:00 del día de llegada; 50 % si faltan menos.</td></tr>
+<tr><td>No aparece la opción de reseña</td><td>Solo se habilita cuando la estadía está FINALIZADA y aún no tiene reseña.</td></tr>
+<tr><td>Recepción: «Registrar ingreso» está apagado</td><td>El ingreso es desde las 14:00 y solo para reservas con llegada hoy. Revisar la hora del hotel arriba a la derecha.</td></tr>
+<tr><td>Recepción: no aparece ningún empleado para asignar</td><td>Todos los de ese cargo están ocupados o inactivos. Esperar a que terminen o pedir a administración que active a alguien.</td></tr>
+<tr><td>La pantalla no muestra un cambio reciente</td><td>Normalmente se actualiza sola; si no, pulsar <span class="mono">Ctrl + F5</span>.</td></tr>
+<tr><td>El edificio 3D va lento</td><td>Usar la vista Plano o Calendario del tablero.</td></tr>
+</table>
+<h2>7.2 Mensajes de error</h2>
+<table><tr><th style="width:34%">Mensaje</th><th>Qué significa y qué hacer</th></tr>
+<tr><td>Saldo insuficiente</td><td>La billetera no cubre el total. Recargar en recepción.</td></tr>
+<tr><td>Sin disponibilidad</td><td>Otra persona tomó la habitación o hay mantenimiento en esas fechas. Elegir otra habitación o fechas.</td></tr>
+<tr><td>Transición no permitida</td><td>La habitación no está en el estado necesario (por ejemplo, terminar limpieza de una habitación ocupada).</td></tr>
+<tr><td>Operación no permitida</td><td>El perfil no tiene permiso para esa acción.</td></tr>
+<tr><td>El estado de la reserva no lo permite</td><td>Por ejemplo, ingreso antes de las 14:00 o cancelar una reserva ya en curso.</td></tr>
+<tr><td>Dato inválido</td><td>Revisar el dato escrito (documento del titular, fechas, montos).</td></tr>
+<tr><td>Contraseña incorrecta. Intento N de 5 · Cuenta bloqueada</td><td>Revisar la contraseña; al quinto intento la cuenta se bloquea y debe desbloquearla administración.</td></tr>
+</table>
+<h2>7.3 Soporte</h2>
+<div class="caja ok"><b>Contacto de soporte del sistema</b>Anton Jimenez · <span class="mono">anton.jimenez@ucb.edu.bo</span><br>Equipo de desarrollo: Anton Jimenez, Kael Lopez, Jhon Huayhua · Proyecto integrador SIS-221, UCB La Paz.<br>Al reportar un problema indicar: perfil, pantalla, qué se intentaba hacer, el mensaje que apareció y la hora del hotel.</div></body></html>

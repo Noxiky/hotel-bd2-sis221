@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1270.146325098264,
+            "y": 350.22051417537273
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "36b20144-1fca-4417-9145-aff9cc4c1d61",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1036.1463250982638,
+            "y": 0.94708697658495566
+          },
+          "nodeIndex": "dim_estado_reserva",
+          "nodeLineageTag": "e6acb243-d39f-4864-8212-6c458542c965",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 752.03365879935427,
+            "y": 116.56780340784076
+          },
+          "nodeIndex": "dim_habitacion",
+          "nodeLineageTag": "af715d35-cc41-4937-a453-e0fccc7f3bce",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 389.43650226644161,
+            "y": 650.44102835074534
+          },
+          "nodeIndex": "dim_huesped",
+          "nodeLineageTag": "2e7bcd5a-d930-46fb-bef2-5a10e9575a6a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 148.93311628361835,
+            "y": 300.17463536603418
+          },
+          "nodeIndex": "dim_tiempo",
+          "nodeLineageTag": "0c8f5137-5179-4679-a3e1-5f3099879046",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 26.003665104948709
+          },
+          "nodeIndex": "dim_tipo_habitacion",
+          "nodeLineageTag": "4622895b-6d45-4627-8f8c-9a7a37fa992e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 357.60609956413259,
+            "y": -50
+          },
+          "nodeIndex": "fact_ocupacion_diaria",
+          "nodeLineageTag": "facb634c-e131-4c56-b849-1dfc466b1827",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 467.9066914877418,
+            "y": 300.18572042284666
+          },
+          "nodeIndex": "fact_reservas",
+          "nodeLineageTag": "fd759aae-6aa2-4b92-98a0-7e758c74c01f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

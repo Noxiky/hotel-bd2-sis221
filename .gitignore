@@ -1,0 +1,21 @@
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Power BI: respaldos temporales
+*.pbix.bak
+~$*
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credenciales locales
+.env
+*.pgpass

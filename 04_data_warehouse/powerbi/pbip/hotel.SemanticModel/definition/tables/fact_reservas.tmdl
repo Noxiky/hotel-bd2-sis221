@@ -1,0 +1,211 @@
+table fact_reservas
+	lineageTag: fd759aae-6aa2-4b92-98a0-7e758c74c01f
+
+	column id_fact_reserva
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9e415d3c-dab0-4b60-8457-9ade3a03147a
+		summarizeBy: none
+		sourceColumn: id_fact_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_tiempo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f112cf32-1a4d-4c3b-a5d5-d9e8e0e1047c
+		summarizeBy: none
+		sourceColumn: id_dim_tiempo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_tiempo_reserva
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8671bcb7-8a99-4751-9d9b-d7071c34ca51
+		summarizeBy: none
+		sourceColumn: id_dim_tiempo_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_huesped
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 417c49b5-f087-4d73-9da2-dc9381d8f9f3
+		summarizeBy: none
+		sourceColumn: id_dim_huesped
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_habitacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 81d02692-53e1-4fa5-bf53-69b30fdd15d8
+		summarizeBy: none
+		sourceColumn: id_dim_habitacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_tipo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ae20f741-8c6d-4a50-ab41-118e253c1081
+		summarizeBy: none
+		sourceColumn: id_dim_tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_estado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67050d65-0b4c-47eb-bf24-d88bbeac367a
+		summarizeBy: none
+		sourceColumn: id_dim_estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_reserva
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d778c3d-edfb-4c82-976d-a1f6ba5d53a2
+		summarizeBy: none
+		sourceColumn: id_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		lineageTag: 836d345f-9188-465f-a076-1081e8983e27
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column noches
+		dataType: int64
+		formatString: 0
+		lineageTag: 372e324b-61cf-4304-a656-f9217a3ffe00
+		summarizeBy: none
+		sourceColumn: noches
+
+		annotation SummarizationSetBy = Automatic
+
+	column cantidad_personas
+		dataType: int64
+		formatString: 0
+		lineageTag: 6676832d-05e7-496b-9ed2-467ebcf2e51d
+		summarizeBy: none
+		sourceColumn: cantidad_personas
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_anticipacion
+		dataType: int64
+		formatString: 0
+		lineageTag: d8ad0e06-5c7e-40bb-bfd0-a5ba16656194
+		summarizeBy: none
+		sourceColumn: dias_anticipacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column tarifa_aplicada
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3701fd17-9ac3-4581-aaa2-3a39a0d97088
+		summarizeBy: none
+		sourceColumn: tarifa_aplicada
+
+		annotation SummarizationSetBy = Automatic
+
+	column total
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b3c4e5a6-a940-46ee-8a22-006ad2986907
+		summarizeBy: none
+		sourceColumn: total
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_pagado
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b3b13bdc-7d13-45b2-b118-68b7dd8075e1
+		summarizeBy: none
+		sourceColumn: monto_pagado
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_reembolsado
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 21aac921-542d-4d95-9e1e-573a4bc0ff7e
+		summarizeBy: none
+		sourceColumn: monto_reembolsado
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingreso_neto
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ecd620d8-fab8-4f6d-80fa-da587a50609f
+		summarizeBy: none
+		sourceColumn: ingreso_neto
+
+		annotation SummarizationSetBy = Automatic
+
+	column noches_ocupadas
+		dataType: int64
+		formatString: 0
+		lineageTag: f18f742d-e9dc-426a-887e-74a123a0d6ef
+		summarizeBy: none
+		sourceColumn: noches_ocupadas
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_cancelada
+		dataType: int64
+		formatString: 0
+		lineageTag: 752bc30a-bc0c-4e7f-afb6-d2bd121a556d
+		summarizeBy: none
+		sourceColumn: es_cancelada
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_no_presentada
+		dataType: int64
+		formatString: 0
+		lineageTag: d683ea86-343d-42d7-a0a4-0a86402570b3
+		summarizeBy: none
+		sourceColumn: es_no_presentada
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_carga
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 475bd78e-b5a0-4f53-a4ef-e91c065ea6e6
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_reservas = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="fact_reservas"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Table
+

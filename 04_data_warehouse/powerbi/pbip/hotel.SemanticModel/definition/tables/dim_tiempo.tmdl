@@ -1,0 +1,122 @@
+table dim_tiempo
+	lineageTag: 0c8f5137-5179-4679-a3e1-5f3099879046
+
+	column id_dim_tiempo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 500639a0-10d0-46d1-b4f0-d96241967361
+		summarizeBy: none
+		sourceColumn: id_dim_tiempo
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 245a3eb7-1092-4538-bd33-f2a762e13f6c
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 449aee35-7c0d-4974-a278-16bae003aaf6
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = Automatic
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f08d980-9011-4d30-8ef9-edf580f53c32
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: a2bafcf9-6f15-4302-98d3-f813e18f5a94
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre_mes
+		dataType: string
+		lineageTag: 27c002b9-b1d5-45d5-8554-4bce10c43a60
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column anio_mes
+		dataType: string
+		lineageTag: 2d06ddc3-e87b-41dc-a8ee-b12b52b486d5
+		summarizeBy: none
+		sourceColumn: anio_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia
+		dataType: int64
+		formatString: 0
+		lineageTag: 18b18bd9-35b1-42d5-87e4-1720147b9792
+		summarizeBy: none
+		sourceColumn: dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana
+		dataType: int64
+		formatString: 0
+		lineageTag: c6f103f6-2068-49e8-843b-fd97273540fb
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre_dia
+		dataType: string
+		lineageTag: 72f33ccf-c5fb-48d9-9b68-5d8ece965136
+		summarizeBy: none
+		sourceColumn: nombre_dia
+		sortByColumn: dia_semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_fin_de_semana
+		dataType: boolean
+		lineageTag: fc0c27b9-5058-4d8b-9912-7be317b5e415
+		summarizeBy: none
+		sourceColumn: es_fin_de_semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column temporada
+		dataType: string
+		lineageTag: 5d35c804-2af9-4a1a-a3bb-41da213ad1d2
+		summarizeBy: none
+		sourceColumn: temporada
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_tiempo = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="dim_tiempo"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Table
+

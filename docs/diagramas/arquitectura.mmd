@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph USR["Usuarios (navegador o celular en la red local)"]
+    H["Huésped"]
+    R["Recepción"]
+    A["Administración"]
+  end
+  subgraph APP["06_app · una sola app web (puerto 3000)"]
+    WEB["Interfaz React + three.js<br/>web/src · compilada en dist/"]
+    API["API Express (Node + TypeScript)<br/>server/rutas/*.ts"]
+    VIVO["/api/vivo · SSE<br/>cambios en tiempo real"]
+    SIM["Simulador de un día<br/>server/simulador.ts"]
+  end
+  subgraph PG["PostgreSQL · hotel_db (sistema de registro)"]
+    SP["Procedimientos sp_* y funciones fn_*<br/>reglas RN-01 a RN-42"]
+    TR["Triggers<br/>transiciones, historial, inmutables"]
+    TB["15 tablas<br/>usuario, reserva, estancia, billetera,<br/>habitacion, mantenimiento, empleado, tarea…"]
+  end
+  subgraph MG["MongoDB Atlas · hotel_nosql"]
+    C1["resenas"]
+    C2["conversaciones (Mensajes)"]
+    C3["incidencias + fotos GridFS"]
+    C4["eventos (TTL 1 año)"]
+  end
+  subgraph DW["PostgreSQL · hotel_dw"]
+    ETL["ETL 12–15: bronce → plata → oro<br/>(dblink desde hotel_db)"]
+    STAR["fact_reservas · fact_ocupacion_diaria<br/>+ dimensiones"]
+  end
+  PBI["Power BI<br/>04_data_warehouse/powerbi"]
+  H & R & A --> WEB
+  WEB -- "fetch /api/..." --> API
+  VIVO -. "evento cambio" .-> WEB
+  API -- "call sp_… (usuario hotel_app, sin DDL)" --> SP
+  SP --> TB
+  TR --> TB
+  SIM -- "los mismos sp_* dentro de una transacción" --> SP
+  API -- "driver mongodb" --> MG
+  TB -. "incidencia.id_documento = _id" .- C3
+  TB -. "id_reserva / id_huesped / id_habitacion" .- C1
+  TB --> ETL --> STAR --> PBI

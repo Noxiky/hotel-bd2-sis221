@@ -1,0 +1,23 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Servidor", "BaseDatos", "dim_tiempo", "dim_huesped", "dim_habitacion", "dim_tipo_habitacion", "dim_estado_reserva", "fact_reservas", "fact_ocupacion_diaria", "Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_tiempo
+ref table dim_huesped
+ref table dim_habitacion
+ref table dim_tipo_habitacion
+ref table dim_estado_reserva
+ref table fact_reservas
+ref table fact_ocupacion_diaria
+ref table Medidas
+

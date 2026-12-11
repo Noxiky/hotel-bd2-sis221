@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel · Fase 2 · Procedimientos, funciones y triggers · SIS-221</title>
+<style>
+:root{
+  --bg:#1C232D;--card:#262F3B;--card2:#2F3946;--line:#435060;--text:#F6F3EC;--muted:#C2CAD4;
+  --gold:#D9A441;--ok:#3DD68C;--err:#FF4D5E;--warn:#FFC53D;
+  --c-cuentas:#4FB3BF;--c-dinero:#D9A441;--c-hab:#9B8CFF;--c-op:#5B8DEF;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+body.light{--bg:#F5F2EC;--card:#FFFFFF;--card2:#F0ECE4;--line:#DCD6CB;--text:#1D2026;--muted:#5F6670}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:50px 72px 70px;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.on{opacity:1;pointer-events:auto}
+.kicker{font:600 19px var(--mono);letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+h1{font-size:76px;font-weight:800;line-height:1.02;letter-spacing:-.02em}
+h2{font-size:44px;font-weight:800;letter-spacing:-.01em;margin:6px 0 22px}
+p,li{font-size:25px;line-height:1.45}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;font:17px var(--mono);color:var(--muted)}
+.rise{opacity:0;transform:translateY(18px)}
+.slide.on .rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.grid{display:grid;gap:20px}
+.pill{display:inline-block;font:600 16px var(--mono);padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+button.b{font:600 18px var(--sans);color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:10px 16px;cursor:pointer;transition:.15s}
+button.b:hover{border-color:var(--gold)}
+button.b.act{border-color:var(--gold);color:var(--gold)}
+button.b.mono{font:600 16px var(--mono)}
+select.s{font:600 17px var(--mono);color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--gold);transition:width .4s}
+#nav{position:fixed;right:18px;top:10px;transition:opacity 1s;font:14px var(--mono);color:var(--muted);opacity:.6}
+.msg{min-height:62px;font:17px var(--mono);line-height:1.45;padding:12px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card2)}
+.msg.bad{border-color:var(--err);color:var(--err);background:rgba(255,77,94,.08)}
+.msg.good{border-color:var(--ok);color:var(--ok);background:rgba(61,214,140,.08)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.code{font:16px/1.55 var(--mono);background:#151B22;color:#E8E4DA;border:1px solid var(--line);border-radius:10px;padding:14px 16px;white-space:pre-wrap}
+body.light .code{background:#F0ECE4;color:#1D2026}
+.code .k{color:#5B8DEF}.code .s{color:#3DD68C}.code .e{color:#FF4D5E}.code .c{color:#C2CAD4}
+.lbl{font:600 15px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+
+/* portada */
+.cover{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;height:100%;align-items:center}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;margin-top:34px}
+.names div{font-size:24px;padding-left:14px;border-left:3px solid var(--line)}
+.engine rect.box{fill:var(--card);stroke:var(--line);stroke-width:2}
+.engine text{font-family:var(--mono)}
+.engine .pulse{fill:var(--gold);opacity:0}
+.engine .pulse.go{animation:pulse 1.6s ease-in-out}
+@keyframes pulse{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+
+/* procedimientos */
+.dgroup{margin-bottom:14px}
+.dgroup .lbl{margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.dgroup .lbl i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 17px var(--mono);padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--c)}
+.chip.act{border-color:var(--c);color:var(--c);background:var(--card2)}
+.det h3{font:700 26px var(--mono);margin-bottom:6px}
+.det .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:20px}
+.det .row b{font:600 15px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-top:4px}
+.ecode{display:inline-block;font:700 15px var(--mono);padding:3px 9px;border-radius:6px;border:1.5px solid var(--err);color:var(--err);margin:0 6px 6px 0}
+
+/* funciones */
+.ftab{width:100%;border-collapse:collapse;table-layout:fixed}
+.ftab td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:19px;vertical-align:top}
+.ftab td.n{font:600 17px var(--mono);color:var(--gold);white-space:nowrap}
+.ftab td.r{font:600 15px var(--mono);color:var(--c-cuentas)}
+.calc{display:grid;gap:8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;margin:10px 0 4px}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--gold);border:4px solid var(--bg);margin-top:-12px;box-shadow:0 0 0 2px var(--gold)}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--gold);border:4px solid var(--bg)}
+.hint{font:600 15px var(--mono);color:var(--muted)}
+.gauge{position:relative;height:38px;border-radius:8px;background:linear-gradient(90deg,rgba(255,197,61,.25) 0 20%,rgba(61,214,140,.22) 20% 100%);border:1px solid var(--line)}
+.gauge .mk{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--text);border-radius:2px;transition:left .15s}
+.gauge .th{position:absolute;left:20%;top:0;bottom:0;border-left:2px dashed var(--warn)}
+.gauge .tl{position:absolute;left:20%;top:-24px;font:600 14px var(--mono);color:var(--warn);transform:translateX(-50%)}
+.big{font:800 46px var(--sans)}
+
+/* billetera */
+.wallet{border-top:4px solid var(--c)}
+.meter{height:24px;border-radius:7px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:8px 0 14px}
+.meter i{display:block;height:100%;background:var(--c);transition:width .6s}
+.ledger{width:100%;border-collapse:collapse;font:16px var(--mono)}
+.ledger td,.ledger th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ledger th{color:var(--muted);font-weight:600;font-size:14px}
+.ledger tr.new{animation:flash 1s}
+@keyframes flash{from{background:rgba(217,164,65,.25)}to{background:transparent}}
+
+/* habitaciones */
+.rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.room{height:96px;border-radius:10px;border:2.5px solid var(--line);background:var(--card);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 26px var(--mono);transition:.25s}
+.room small{font:600 13px var(--mono);letter-spacing:.03em;margin-top:4px}
+.room em{font:500 13px var(--mono);font-style:normal;color:var(--muted);margin-top:2px}
+.room.sel{outline:3px solid var(--text);outline-offset:3px}
+.st-DISPONIBLE{border-color:var(--ok)}.st-DISPONIBLE small{color:var(--ok)}
+.st-OCUPADA{border-color:var(--c-op)}.st-OCUPADA small{color:var(--c-op)}
+.st-EN_LIMPIEZA{border-color:var(--warn)}.st-EN_LIMPIEZA small{color:var(--warn)}
+.st-MANTENIMIENTO{border-color:var(--c-hab)}.st-MANTENIMIENTO small{color:var(--c-hab)}
+.st-FUERA_DE_SERVICIO{border-color:var(--muted)}.st-FUERA_DE_SERVICIO small{color:var(--muted)}
+.pipe{display:grid;grid-template-columns:1.25fr 26px .75fr 26px 1.1fr;align-items:center;margin:14px 0}
+.pipe .p{border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);transition:.3s;min-height:78px}
+.pipe .p b{display:block;font:700 15px var(--mono)}
+.pipe .p span{font:14px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.pipe .ar{text-align:center;color:var(--muted);font-size:24px}
+.pipe .p.okk{border-color:var(--ok)}.pipe .p.okk b{color:var(--ok)}
+.pipe .p.bad{border-color:var(--err);background:rgba(255,77,94,.08)}.pipe .p.bad b{color:var(--err)}
+.pipe .p.off{opacity:.35}
+.hist{font:15.5px var(--mono)}
+.hist div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.hist div.new{animation:flash 1.2s}
+.tags{display:flex;gap:6px;flex-wrap:wrap;min-height:30px}
+.tag{font:600 14px var(--mono);padding:4px 9px;border-radius:6px;border:1.5px solid var(--c-hab);color:var(--c-hab)}
+
+/* reserva estados */
+#rsm text{font:700 15px var(--mono);fill:var(--text)}
+#rsm .lbl2{font:14px var(--sans);fill:var(--muted);font-weight:400}
+#rsm rect{fill:var(--card);stroke-width:2.5}
+#rsm path{fill:none;stroke:var(--muted);stroke-width:2}
+#rsm .lock{font-size:18px}
+#rsm .hit rect{stroke:var(--err)!important;fill:rgba(255,77,94,.12)}
+
+/* pasos */
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:12px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:.3s}
+.step .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--mono);background:var(--card2);border:1px solid var(--line)}
+.step .t{font:600 17px var(--mono)}
+.step .c{display:block;font:14.5px var(--sans);color:var(--muted);margin-top:2px}
+.step.done{border-color:var(--ok)}.step.done .n{background:var(--ok);color:#0E1116}
+.step.fail{border-color:var(--err);background:rgba(255,77,94,.08)}.step.fail .n{background:var(--err);color:#0E1116}
+.step.undone{opacity:.45;text-decoration:line-through}
+.lane{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin:8px 0}
+.lane .who{font:700 17px var(--mono)}
+.track{position:relative;height:46px;border-radius:9px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.tok{position:absolute;top:6px;height:32px;border-radius:7px;display:flex;align-items:center;padding:0 10px;font:600 15px var(--mono);white-space:nowrap;transition:left .8s cubic-bezier(.3,.7,.2,1),background .3s;color:#0E1116}
+.suites{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.suite{border:2.5px solid var(--ok);border-radius:10px;padding:10px;text-align:center;font:700 22px var(--mono);transition:.3s;background:var(--card)}
+.suite small{display:block;font:600 14px var(--mono);color:var(--muted);margin-top:2px}
+.suite.lock{border-color:var(--warn);background:rgba(255,197,61,.08)}
+.suite.taken{border-color:var(--c-op);background:rgba(91,141,239,.12)}
+.suite.busy{border-color:var(--muted);opacity:.55}
+
+/* errores */
+.errs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.ec{border:1.5px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:12px 10px;background:var(--card);cursor:pointer;transition:.2s;text-align:center}
+.ec:hover{transform:translateY(-3px)}
+.ec.act{background:var(--card2);box-shadow:0 0 0 1px var(--c) inset}
+.ec b{display:block;font:800 24px var(--mono);color:var(--c)}
+.ec span{font-size:15px;color:var(--muted);line-height:1.3;display:block;margin-top:4px}
+.app{border:2px solid var(--line);border-radius:22px;padding:18px;background:var(--card);width:330px}
+.app .bar2{height:6px;width:90px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.toast{border-radius:12px;padding:14px;font-size:19px;line-height:1.35;border:1.5px solid var(--c);background:var(--card2)}
+
+/* cierre */
+.tbars{display:grid;gap:9px}
+.tb{display:grid;grid-template-columns:330px 1fr 70px;align-items:center;gap:12px;font-size:18px}
+.tb .bar{height:22px;border-radius:6px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.tb .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.tb .v{font:700 17px var(--mono);color:var(--ok);text-align:right}
+.stat b{display:block;font:800 60px var(--sans);color:var(--gold);line-height:1}
+.stat span{font-size:19px;color:var(--muted)}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.road .card.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.road .d{font:600 16px var(--mono);color:var(--muted)}
+.road h4{font-size:22px;margin:4px 0 6px}
+.road p{font-size:17px;color:var(--muted);line-height:1.35}
+
+@media print{
+  html,body{overflow:visible;height:auto}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{position:relative;opacity:1;page-break-after:always;height:900px;width:1600px}
+  .rise{opacity:1!important;transform:none!important;animation:none!important}
+  #bar,#nav{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide">
+  <div class="cover">
+    <div>
+      <div class="kicker rise">Base de Datos II · SIS-221 · Defensa 2</div>
+      <h1 class="rise" style="--d:.1s;margin-top:18px">Hotel<br>Procedimientos,<br><span style="color:var(--gold)">funciones y triggers</span></h1>
+      <p class="rise muted" style="--d:.25s;margin-top:22px;max-width:760px">La lógica de negocio dentro de PostgreSQL: cada operación es un <span class="mono" style="color:var(--text)">CALL</span>, cada regla tiene quien la haga cumplir.</p>
+      <div class="names rise" style="--d:.4s">
+        <div>Anton Jimenez</div><div>Kael Lopez</div><div>Jhon Huayhua</div>
+      </div>
+      <p class="rise mono muted" style="--d:.55s;margin-top:28px;font-size:18px">Universidad Católica Boliviana · La Paz · 10 de noviembre de 2026</p>
+    </div>
+    <svg class="engine rise" style="--d:.2s" viewBox="0 0 460 560" width="480">
+      <g id="eng"></g>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 PROCEDIMIENTOS -->
+<section class="slide">
+  <div class="kicker rise">01 · Procedimientos</div>
+  <h2 class="rise" style="--d:.05s">14 procedimientos: una operación = un <span class="mono" style="color:var(--gold)">CALL</span> = una transacción</h2>
+  <div class="grid" style="grid-template-columns:720px 1fr;gap:28px">
+    <div class="rise" style="--d:.15s" id="spgroups"></div>
+    <div class="card det rise" style="--d:.25s" id="spdet"></div>
+  </div>
+</section>
+
+<!-- 3 FUNCIONES -->
+<section class="slide">
+  <div class="kicker rise">02 · Funciones</div>
+  <h2 class="rise" style="--d:.05s">13 funciones: calculan y consultan, no modifican datos</h2>
+  <div class="grid" style="grid-template-columns:1fr 500px;gap:26px">
+    <div class="rise" style="--d:.15s">
+      <table class="ftab">
+        <colgroup><col style="width:350px"><col style="width:108px"><col></colgroup>
+        <tr><td class="n">fn_habitaciones_disponibles</td><td class="r">TABLE</td><td>Libres por fechas, tipo y personas</td></tr>
+        <tr><td class="n">fn_porcentaje_reembolso</td><td class="r">NUMERIC</td><td>1.00 con ≥ 48 h antes de las 14:00, si no 0.50</td></tr>
+        <tr><td class="n">fn_calcular_total</td><td class="r">NUMERIC</td><td>noches × tarifa vigente del tipo (RN-19)</td></tr>
+        <tr><td class="n">fn_conciliar_billetera</td><td class="r">TABLE</td><td>Saldo guardado vs suma de movimientos</td></tr>
+        <tr><td class="n">fn_transicion_habitacion_valida</td><td class="r">BOOLEAN</td><td>Máquina de estados; la usa el trigger</td></tr>
+        <tr><td class="n">fn_exigir_rol</td><td class="r">VARCHAR</td><td>Cuenta ACTIVA y rol permitido (HT007 / HT004)</td></tr>
+        <tr><td class="n">fn_ocupacion_dia · fn_saldo</td><td class="r">NUMERIC</td><td>% de ocupación de un día (DW) · saldo actual</td></tr>
+        <tr><td class="n" style="color:var(--muted)">auxiliares</td><td class="r"></td><td class="mono muted" style="font-size:15px">fn_ahora · fn_hoy · fn_noches · fn_rol_usuario · fn_set_usuario_actual</td></tr>
+      </table>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
+        <div class="card" style="padding:14px 16px"><div class="lbl">Función</div><div class="mono" style="font-size:18px;margin:6px 0;color:var(--gold)">select fn_saldo(4);</div><div class="muted" style="font-size:17px">Devuelve un valor o una tabla; se usa dentro de consultas</div></div>
+        <div class="card" style="padding:14px 16px"><div class="lbl">Procedimiento</div><div class="mono" style="font-size:18px;margin:6px 0;color:var(--gold)">call sp_reservar(…);</div><div class="muted" style="font-size:17px">Ejecuta la operación; parámetros INOUT; si falla, se revierte entera</div></div>
+      </div>
+    </div>
+    <div class="rise" style="--d:.25s">
+      <div class="card calc">
+        <div class="lbl">fn_porcentaje_reembolso(llegada, ahora)</div>
+        <div style="font-size:19px">Horas antes del ingreso: <b class="mono" id="hrs">240</b></div>
+        <div class="gauge" style="margin-top:22px"><div class="th"></div><div class="tl">48 h</div><div class="mk" id="mk"></div></div>
+        <input type="range" id="rng" min="0" max="240" value="240"><div class="hint">← arrastrar: menos horas antes del ingreso</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px">
+          <span class="mono" style="font-size:18px">= <b id="pct" class="ok">1.00</b></span>
+          <span style="font-size:19px">reserva de 600 Bs → <b class="mono" id="ref">600.00</b></span>
+        </div>
+      </div>
+      <div class="card calc" style="margin-top:16px">
+        <div class="lbl">fn_calcular_total(tipo, llegada, salida)</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <select class="s" id="ftipo"><option value="180">SIMPLE · 180</option><option value="260">DOBLE · 260</option><option value="300" selected>MATRIMONIAL · 300</option><option value="550">SUITE · 550</option></select>
+          <button class="b" id="nmin">−</button><span class="mono" style="font-size:20px"><b id="noc">2</b> noches</span><button class="b" id="nmas">+</button><button class="b" id="freset">Volver</button>
+        </div>
+        <div class="big mono" id="tot" style="margin-top:4px">600.00</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 BILLETERA -->
+<section class="slide">
+  <div class="kicker rise">03 · Billetera y atomicidad</div>
+  <h2 class="rise" style="--d:.05s">Si el pago falla, la reserva tampoco existe</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 520px;gap:22px">
+    <div class="card wallet rise" style="--c:var(--ok);--d:.15s">
+      <div class="lbl">Ana · huésped 4</div><div class="big mono" id="w-ana">1600.00</div>
+      <div class="meter"><i id="m-ana"></i></div>
+      <button class="b mono" data-w="ana">call sp_reservar(4, 3, '20/11', '22/11', 2, 4)</button>
+      <div class="muted" style="font-size:16px;margin-top:8px">Matrimonial · 2 noches × 300 = 600</div>
+    </div>
+    <div class="card wallet rise" style="--c:var(--err);--d:.22s">
+      <div class="lbl">Diego · huésped 7</div><div class="big mono" id="w-diego">400.00</div>
+      <div class="meter"><i id="m-diego"></i></div>
+      <button class="b mono" data-w="diego">call sp_reservar(7, 4, '20/11', '22/11', 2, 7)</button>
+      <div class="muted" style="font-size:16px;margin-top:8px">Suite · 2 noches × 550 = 1100</div>
+      <button class="b" data-w="recarga" style="margin-top:10px">call sp_recargar_billetera(7, 1000, 2)</button>
+    </div>
+    <div class="rise" style="--d:.3s">
+      <div class="lbl" style="margin-bottom:6px">movimiento_billetera (solo inserción)</div>
+      <table class="ledger"><thead><tr><th>TIPO</th><th>HUÉSPED</th><th>MONTO</th><th>SALDO</th></tr></thead><tbody id="led"></tbody></table>
+      <button class="b" data-w="reset" style="margin-top:10px">Volver a datos</button>
+    </div>
+  </div>
+  <div class="msg rise" id="wmsg" style="--d:.4s;margin-top:18px">Ejecutar un CALL.</div>
+  <div class="code rise" style="--d:.5s;margin-top:14px;font-size:15.5px"><span class="c">-- sp_registrar_movimiento: el unico lugar que toca el saldo</span>
+<span class="k">select</span> saldo <span class="k">into</span> v_saldo <span class="k">from</span> billetera <span class="k">where</span> id_billetera = p_id_billetera <span class="k">for update</span>;
+<span class="k">if</span> v_nuevo &lt; 0 <span class="k">then raise exception</span> <span class="s">'RN-10: saldo insuficiente: disponible %, requerido %'</span>, v_saldo, p_monto <span class="k">using errcode</span> = <span class="e">'HT001'</span>; <span class="k">end if</span>;
+<span class="k">insert into</span> movimiento_billetera (…) <span class="k">values</span> (…);  <span class="k">update</span> billetera <span class="k">set</span> saldo = v_nuevo <span class="k">where</span> id_billetera = p_id_billetera;</div>
+</section>
+
+<!-- 5 TRIGGERS -->
+<section class="slide">
+  <div class="kicker rise">04 · Triggers sobre habitacion</div>
+  <h2 class="rise" style="--d:.05s">Ninguna vía cambia un estado sin validar ni sin dejar rastro</h2>
+  <div class="grid" style="grid-template-columns:630px 1fr;gap:26px">
+    <div class="rise" style="--d:.15s">
+      <div class="rooms" id="rooms"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="b mono" data-ev="salida">sp_registrar_salida</button>
+        <button class="b mono" data-ev="limpieza">sp_terminar_limpieza</button>
+        <button class="b mono" data-ev="directo" title="UPDATE escrito a mano en pgAdmin, sin pasar por un sp_*">UPDATE a mano (sin sp)</button>
+        <button class="b" data-ev="reset">Volver a datos</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+        <button class="b mono" data-ev="mant">sp_programar_mantenimiento</button>
+        <select class="s" id="tmant"><option>PLOMERIA</option><option>ELECTRICIDAD</option><option>PINTURA</option><option>CLIMATIZACION</option><option>MOBILIARIO</option></select>
+        <button class="b mono" data-ev="fin">sp_finalizar_mantenimiento</button>
+      </div>
+      <div class="lbl" style="margin-top:14px">mantenimiento de la habitación (N:M con tipo_mantenimiento)</div>
+      <div class="tags" id="mtags" style="margin-top:6px"></div>
+    </div>
+    <div class="rise" style="--d:.25s">
+      <div class="pipe">
+        <div class="p" id="p1"><b>BEFORE UPDATE</b><span>trg_habitacion_validar_transicion</span></div><div class="ar">→</div>
+        <div class="p" id="p2"><b>UPDATE habitacion</b><span>set estado = …</span></div><div class="ar">→</div>
+        <div class="p" id="p3"><b>AFTER UPDATE</b><span>trg_habitacion_historial</span></div>
+      </div>
+      <div class="msg" id="hmsg">Seleccionar habitación → ejecutar.</div>
+      <div class="lbl" style="margin-top:14px">historial_estado_habitacion · responsable desde app.id_usuario</div>
+      <div class="hist" id="hist" style="margin-top:4px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 POLITICAS -->
+<section class="slide">
+  <div class="kicker rise">05 · Políticas: reembolso y estados finales</div>
+  <h2 class="rise" style="--d:.05s">sp_cancelar decide el monto; el trigger cierra los estados finales</h2>
+  <div class="grid" style="grid-template-columns:600px 1fr;gap:30px">
+    <div class="rise" style="--d:.15s">
+      <div class="card">
+        <div class="lbl">línea de tiempo hasta el ingreso (llegada 14:00)</div>
+        <svg id="tl" viewBox="0 0 560 150" width="556" style="margin-top:10px"></svg>
+        <input type="range" id="rng2" min="0" max="240" value="240"><div class="hint">← arrastrar hacia el ingreso</div>
+        <div class="mono" style="font-size:18px;margin-top:6px" id="tlmsg"></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+        <div class="card" style="padding:14px"><div class="lbl">prueba C1</div><div style="font-size:19px;margin-top:6px">Ana · 10 días antes<br><b class="mono ok">600.00 de 600 · 100 %</b></div></div>
+        <div class="card" style="padding:14px"><div class="lbl">prueba C3</div><div style="font-size:19px;margin-top:6px">Pedro · 28 h antes<br><b class="mono warn">550.00 de 1100 · 50 %</b></div></div>
+      </div>
+    </div>
+    <div class="rise" style="--d:.25s">
+      <svg id="rsm" viewBox="0 0 760 300" width="760"></svg>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="b mono" data-rs="upd">UPDATE CANCELADA → CONFIRMADA</button>
+        <button class="b mono" data-rs="canc">sp_cancelar (ya cancelada)</button>
+        <button class="b mono" data-rs="ns1">sp_marcar_no_presentadas · 10:00</button>
+        <button class="b mono" data-rs="ns2">… · 23:59</button>
+        <button class="b" data-rs="reset">Volver a datos</button>
+      </div>
+      <div class="msg" id="rsmsg" style="margin-top:12px">Ejecutar una operación sobre una reserva.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 SP_RESERVAR -->
+<section class="slide">
+  <div class="kicker rise">06 · sp_reservar paso a paso</div>
+  <h2 class="rise" style="--d:.05s">Validar, bloquear, cobrar: todo o nada (RN-20)</h2>
+  <div class="grid" style="grid-template-columns:640px 1fr;gap:30px">
+    <div class="rise" style="--d:.15s">
+      <div class="steps" id="steps"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="b" data-tx="ok">Ana · saldo 1600</button>
+        <button class="b" data-tx="no">Diego · saldo 400</button>
+        <button class="b" data-tx="reset">Volver a datos</button>
+      </div>
+      <div class="msg" id="txmsg" style="margin-top:10px">Seleccionar huésped → ejecutar.</div>
+    </div>
+    <div class="card rise" style="--d:.25s">
+      <div class="lbl">concurrencia · for update skip locked · probado con 2 sesiones reales</div>
+      <div class="suites" id="suites"></div>
+      <div class="lane"><span class="who">Sesión A</span><div class="track" id="ta"></div></div>
+      <div class="lane"><span class="who">Sesión B</span><div class="track" id="tb"></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="b" data-cc="2">2 suites libres</button>
+        <button class="b" data-cc="1">1 suite libre</button>
+        <button class="b" data-cc="0">Volver a datos</button>
+      </div>
+      <div class="msg" id="ccmsg" style="margin-top:10px">A y B reservan una suite para las mismas fechas al mismo tiempo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 EXCEPCIONES -->
+<section class="slide">
+  <div class="kicker rise">07 · Excepciones propias</div>
+  <h2 class="rise" style="--d:.05s">7 códigos SQLSTATE que la app puede traducir</h2>
+  <div class="errs rise" style="--d:.15s" id="errs"></div>
+  <div class="grid rise" style="--d:.3s;grid-template-columns:1fr 360px;gap:30px;margin-top:22px;align-items:start">
+    <div>
+      <div class="lbl">mensaje real devuelto en 08_pruebas_procedimientos.sql</div>
+      <div class="msg bad" id="ereal" style="margin-top:6px"></div>
+      <div class="lbl" style="margin-top:14px">dónde se lanza</div>
+      <div class="code" id="ecode" style="margin-top:6px"></div>
+    </div>
+    <div class="app"><div class="bar2"></div><div class="lbl" style="text-align:center;margin-bottom:10px">app del hotel</div><div class="toast" id="etoast"></div></div>
+  </div>
+</section>
+
+<!-- 9 PRUEBAS Y CIERRE -->
+<section class="slide">
+  <div class="kicker rise">08 · Pruebas y siguientes fases</div>
+  <h2 class="rise" style="--d:.05s"><span class="mono" style="color:var(--ok)" id="okc">0</span> de 53 pruebas OK · dentro de BEGIN … ROLLBACK</h2>
+  <div class="grid" style="grid-template-columns:1fr 470px;gap:30px">
+    <div class="tbars rise" style="--d:.15s" id="tbars"></div>
+    <div class="grid rise" style="--d:.25s;grid-template-columns:1fr 1fr;gap:12px;align-content:start">
+      <div class="card stat"><b>14</b><span>procedimientos</span></div>
+      <div class="card stat"><b>13</b><span>funciones</span></div>
+      <div class="card stat"><b>6</b><span>triggers</span></div>
+      <div class="card stat"><b>7</b><span>códigos HT00x</span></div>
+    </div>
+  </div>
+  <div class="road rise" style="--d:.4s;margin-top:22px">
+    <div class="card"><div class="d">3 NOV</div><h4>Modelo transaccional</h4><p>12 tablas · N:M habitación–tipo de mantenimiento</p></div>
+    <div class="card now"><div class="d">10 NOV · HOY</div><h4>Procedimientos</h4><p>14 sp · 13 fn · 6 triggers · no-show 23:59 · bloqueo 5 intentos</p></div>
+    <div class="card"><div class="d">17 NOV</div><h4>Data Warehouse</h4><p>fact_reservas, fn_ocupacion_dia, Power BI</p></div>
+    <div class="card"><div class="d">24 NOV</div><h4>NoSQL</h4><p>Perfil y preferencias del huésped</p></div>
+  </div>
+  <p class="rise mono muted" style="--d:.6s;margin-top:16px;font-size:17px">07_procedimientos_funciones.sql · 08_pruebas_procedimientos.sql · 09_demo_defensa.sql</p>
+</section>
+
+</div>
+<div id="bar"></div><div id="nav">← → avanzar · F pantalla completa · L modo claro</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const $=id=>document.getElementById(id);
+function say(m,txt,cls){m.className='msg'+(cls?' '+cls:'');if(cls==='bad'){void m.offsetWidth;m.classList.add('shake')}m.textContent=txt}
+
+/* escala y navegacion */
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+const slides=[...document.querySelectorAll('.slide')];let cur=0;const hooks={};
+slides.forEach((s,i)=>{const f=document.createElement('div');f.className='foot';f.innerHTML=`<span>Base de Datos II · SIS-221</span><span>Hotel · Fase 2 · Procedimientos · ${i+1}/${slides.length}</span>`;s.appendChild(f)});
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));slides[cur].classList.remove('on');cur=n;void slides[cur].offsetWidth;slides[cur].classList.add('on');
+  $('bar').style.width=((cur+1)/slides.length*100)+'%';if(hooks[cur])hooks[cur]();history.replaceState(null,'','#'+(cur+1))}
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(e.key==='l'||e.key==='L')document.body.classList.toggle('light');
+  else if(/^[1-9]$/.test(e.key))go(+e.key-1)});
+
+/* 1 motor: CALL entra, reglas lo filtran, COMMIT sale */
+(function(){const g=$('eng');
+  const L=[['CALL sp_reservar(…)','var(--gold)'],['fn_exigir_rol','var(--c-cuentas)'],['fn_habitaciones_disponibles','var(--c-hab)'],['trg_reserva_validar_insert','var(--c-op)'],['sp_registrar_movimiento','var(--c-dinero)'],['COMMIT','var(--ok)']];
+  L.forEach((l,i)=>{const y=30+i*88;el('rect',{class:'box',x:40,y,width:380,height:58,rx:10,style:`stroke:${l[1]}`},g);
+    const t=el('text',{x:230,y:y+36,'text-anchor':'middle','font-size':i===0||i===5?20:17,'font-weight':700,fill:l[1]},g);t.textContent=l[0];
+    if(i<5)el('path',{d:`M230 ${y+60}V${y+86}`,stroke:'var(--line)','stroke-width':3},g)});
+  const dot=el('circle',{class:'pulse',cx:230,cy:30,r:9},g);
+  let k=0;setInterval(()=>{dot.setAttribute('cy',30+k*88+29);dot.classList.remove('go');void dot.getBBox();dot.classList.add('go');k=(k+1)%6},700)})();
+
+/* 2 procedimientos */
+const DC={op:'var(--c-op)',dinero:'var(--c-dinero)',hab:'var(--c-hab)',cuentas:'var(--c-cuentas)'};
+const DN={op:'Operación',dinero:'Dinero',hab:'Habitaciones y mantenimiento',cuentas:'Cuentas'};
+const SP=[
+ ['sp_reservar','op','p_id_huesped, p_id_tipo, p_llegada, p_salida, p_personas, p_id_registrado_por, INOUT p_id_reserva','Huésped · recepción','Valida, toma una habitación libre con FOR UPDATE SKIP LOCKED, inserta la reserva CONFIRMADA y cobra con sp_registrar_movimiento','RN-15 · 17 · 18 · 19 · 20 · 22 · 38',['HT001','HT002','HT004','HT006','HT007']],
+ ['sp_cancelar','op','p_id_reserva, p_id_usuario, p_por_hotel = false, INOUT p_reembolso','Titular · recepción · admin','CONFIRMADA → CANCELADA y REEMBOLSO = total × fn_porcentaje_reembolso (100 % si cancela el hotel)','RN-32 · 35 · 36',['HT004','HT005','HT006']],
+ ['sp_registrar_ingreso','op','p_id_reserva, p_id_recepcionista, p_documento, INOUT p_numero_habitacion','Recepción','Verifica documento, fecha y 14:00; si la habitación no está DISPONIBLE reasigna otra del mismo tipo; reserva EN_CURSO, habitación OCUPADA, crea la estancia','RN-16 · 23 · 24 · 25 · 30',['HT002','HT005','HT006']],
+ ['sp_registrar_salida','op','p_id_reserva, p_id_recepcionista','Recepción','Cierra la estancia, reserva FINALIZADA, habitación EN_LIMPIEZA','RN-26 · 31',['HT005']],
+ ['sp_marcar_no_presentadas','op','p_fecha = hoy, INOUT p_cantidad','Programado 23:59','CONFIRMADA sin ingreso → NO_PRESENTADA, sin reembolso; rechaza ejecutarse antes de las 23:59','RN-33',['HT005']],
+ ['sp_registrar_movimiento','dinero','p_id_billetera, p_tipo, p_monto, p_id_responsable, p_id_reserva, p_detalle, INOUT p_id_movimiento','Interno','Único punto con INSERT movimiento + UPDATE saldo; bloquea la billetera (FOR UPDATE) y verifica el saldo','RN-10 · 11 · 12',['HT001','HT006']],
+ ['sp_recargar_billetera','dinero','p_id_huesped, p_monto, p_id_recepcionista, INOUT p_saldo','Recepción','Efectivo → billetera (RECARGA)','RN-09',['HT004','HT006']],
+ ['sp_retirar_efectivo','dinero','p_id_huesped, p_monto, p_id_recepcionista, INOUT p_saldo','Recepción','Billetera → efectivo (RETIRO)','RN-13',['HT001','HT004']],
+ ['sp_terminar_limpieza','hab','p_id_habitacion, p_id_usuario','Recepción','EN_LIMPIEZA → DISPONIBLE','RN-27 · 29',['HT003']],
+ ['sp_programar_mantenimiento','hab','p_id_habitacion, p_id_tipo_mantenimiento, p_inicio, p_fin, p_id_administrador, p_observacion, INOUT p_id_mantenimiento','Administrador','Registra un mantenimiento de un tipo (N:M); si empieza hoy, la habitación pasa a MANTENIMIENTO','RN-28 · 40',['HT003','HT004','HT005']],
+ ['sp_finalizar_mantenimiento','hab','p_id_mantenimiento, p_id_administrador','Administrador','Cierra el mantenimiento; vuelve a DISPONIBLE si no queda otro tipo en curso','RN-40',['HT006']],
+ ['sp_fuera_de_servicio','hab','p_id_habitacion, p_id_administrador, p_retirar = true','Administrador','Retira o reactiva una habitación','RN-27 · 28',['HT003','HT004']],
+ ['sp_registrar_acceso','cuentas','p_correo, p_contrasena, INOUT p_resultado','Sistema','Valida con crypt(); 5 fallos seguidos → BLOQUEADA. No lanza error para no deshacer el registro del intento','RN-04 · 07',['HT007']],
+ ['sp_desbloquear_usuario','cuentas','p_id_usuario, p_id_administrador','Administrador','BLOQUEADA → ACTIVA, intentos = 0','RN-04',['HT004','HT006']]];
+(function(){let h='';['op','dinero','hab','cuentas'].forEach(d=>{h+=`<div class="dgroup" style="--c:${DC[d]}"><div class="lbl"><i></i>${DN[d]}</div><div class="chips">`;
+  SP.forEach((s,i)=>{if(s[1]===d)h+=`<span class="chip" style="--c:${DC[d]}" data-sp="${i}">${s[0]}</span>`});h+='</div></div>'});
+  h+=`<div class="pill" style="margin-top:6px">error HT00x → se revierte el CALL entero · el saldo solo cambia en sp_registrar_movimiento</div>`;
+  $('spgroups').innerHTML=h;document.querySelectorAll('[data-sp]').forEach(c=>c.onclick=()=>showSp(+c.dataset.sp));})();
+function showSp(i){const s=SP[i];document.querySelectorAll('[data-sp]').forEach(c=>c.classList.toggle('act',+c.dataset.sp===i));
+  $('spdet').style.borderTop=`4px solid ${DC[s[1]]}`;
+  $('spdet').innerHTML=`<h3 style="color:${DC[s[1]]}">${s[0]}</h3><div class="mono muted" style="font-size:16px;line-height:1.5;margin-bottom:8px">(${s[2]})</div>
+  <div class="row"><b>Rol</b><span>${s[3]}</span></div><div class="row"><b>Hace</b><span>${s[4]}</span></div>
+  <div class="row"><b>Reglas</b><span class="mono" style="font-size:18px">${s[5]}</span></div>
+  <div class="row" style="border:0"><b>Errores</b><span>${s[6].map(e=>`<span class="ecode">${e}</span>`).join('')}</span></div>`}
+hooks[1]=()=>showSp(0);
+
+/* 3 funciones */
+function upd3(){const h=+$('rng').value;$('hrs').textContent=h;$('mk').style.left=(h/240*100)+'%';const p=h>=48?1:.5;
+  $('pct').textContent=p.toFixed(2);$('pct').className=p===1?'ok':'warn';$('ref').textContent=(600*p).toFixed(2);
+  const t=+$('ftipo').value*+$('noc').textContent;$('tot').textContent=t.toFixed(2)}
+$('rng').oninput=upd3;$('ftipo').onchange=upd3;
+$('nmin').onclick=()=>{$('noc').textContent=Math.max(1,+$('noc').textContent-1);upd3()};$('nmas').onclick=()=>{$('noc').textContent=Math.min(30,+$('noc').textContent+1);upd3()};
+$('freset').onclick=()=>{$('rng').value=240;$('ftipo').value='300';$('noc').textContent='2';upd3()};
+hooks[2]=upd3;
+
+/* 4 billetera */
+let W,LED;
+function drawW(flash){[['ana','m-ana'],['diego','m-diego']].forEach(([k,m])=>{$('w-'+k).textContent=W[k].toFixed(2);$(m).style.width=Math.min(100,W[k]/20)+'%'});
+  $('led').innerHTML=LED.slice(-6).reverse().map((r,i)=>`<tr class="${i===0&&flash?'new':''}"><td>${r[0]}</td><td>${r[1]}</td><td class="${r[0]==='PAGO'||r[0]==='RETIRO'?'':'ok'}">${r[0]==='PAGO'||r[0]==='RETIRO'?'−':'+'}${r[2].toFixed(2)}</td><td>${r[3].toFixed(2)}</td></tr>`).join('')}
+function resetW(){W={ana:1600,diego:400};LED=[['RECARGA','Ana',1000,1600],['RECARGA','Diego',700,700],['PAGO','Diego',600,100],['REEMBOLSO','Diego',600,700],['RETIRO','Diego',300,400]];drawW();say($('wmsg'),'Ejecutar un CALL.')}
+hooks[3]=resetW;
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const k=b.dataset.w,m=$('wmsg');
+  if(k==='reset')return resetW();
+  if(k==='recarga'){W.diego+=1000;LED.push(['RECARGA','Diego',1000,W.diego]);drawW(true);return say(m,`CALL OK · RECARGA 1000.00 · saldo Diego ${W.diego.toFixed(2)} · COMMIT`,'good')}
+  const tot=k==='ana'?600:1100,who=k==='ana'?'Ana':'Diego';
+  if(W[k]<tot)return say(m,`ERROR HT001 · RN-10: saldo insuficiente: disponible ${W[k].toFixed(2)}, requerido ${tot.toFixed(2)} · el INSERT de la reserva también se revierte · 0 reservas, 0 movimientos`,'bad');
+  W[k]-=tot;LED.push(['PAGO',who,tot,W[k]]);drawW(true);say(m,`CALL OK · INSERT reserva CONFIRMADA + PAGO ${tot.toFixed(2)} · saldo ${who} ${W[k].toFixed(2)} · COMMIT`,'good')});
+
+/* 5 triggers */
+let R,SEL,H,MT;
+const TRV=[['DISPONIBLE','OCUPADA'],['OCUPADA','EN_LIMPIEZA'],['EN_LIMPIEZA','DISPONIBLE'],['DISPONIBLE','MANTENIMIENTO'],['EN_LIMPIEZA','MANTENIMIENTO'],['MANTENIMIENTO','DISPONIBLE'],['DISPONIBLE','FUERA_DE_SERVICIO'],['MANTENIMIENTO','FUERA_DE_SERVICIO'],['FUERA_DE_SERVICIO','DISPONIBLE']];
+const valida=(a,b)=>TRV.some(t=>t[0]===a&&t[1]===b);
+function drawR(){$('rooms').innerHTML=Object.keys(R).map(n=>`<div class="room st-${R[n].e} ${SEL===n?'sel':''}" data-r="${n}">${n}<small>${R[n].e.replace(/_/g,' ')}</small><em>${R[n].q||''}</em></div>`).join('');
+  document.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{SEL=x.dataset.r;drawR()});
+  $('mtags').innerHTML=(MT[SEL]||[]).map(t=>`<span class="tag">${t}</span>`).join('')||'<span class="muted" style="font-size:16px">sin mantenimientos en curso</span>'}
+function drawH(flash){$('hist').innerHTML=H.slice(0,5).map((h,i)=>`<div class="${i===0&&flash?'new':''}">${h}</div>`).join('')}
+function pipe(a,b,c){[['p1',a],['p2',b],['p3',c]].forEach(([id,v])=>{$(id).className='p'+(v==='ok'?' okk':v==='bad'?' bad':v==='off'?' off':'')})}
+function resetR(){R={'301':{e:'OCUPADA',q:'Maria · reserva 3'},'302':{e:'DISPONIBLE'},'102':{e:'DISPONIBLE'},'104':{e:'EN_LIMPIEZA'}};MT={'102':[]};SEL='301';
+  H=['301 · DISPONIBLE → OCUPADA · Luis · 10/11 15:00','201 · OCUPADA → EN_LIMPIEZA · Luis · 05/11 11:30','204 · DISPONIBLE → MANTENIMIENTO · Rosa · 02/11 08:10'];pipe('','','');drawR();drawH();say($('hmsg'),'Seleccionar habitación → ejecutar. «UPDATE a mano» = alguien escribe el UPDATE en pgAdmin sin usar un sp_*.')}
+hooks[4]=resetR;
+function cambio(n,to,who,m,extra){const from=R[n].e;
+  if(from==='OCUPADA'&&(to==='MANTENIMIENTO'||to==='FUERA_DE_SERVICIO')){pipe('bad','off','off');return say(m,`ERROR HT003 · RN-28: habitacion ${n} OCUPADA -> ${to} requiere trasladar antes al huesped`,'bad'),false}
+  if(!valida(from,to)){pipe('bad','off','off');return say(m,`ERROR HT003 · transicion no permitida en la habitacion ${n}: ${from} -> ${to}`,'bad'),false}
+  if(!who){pipe('ok','ok','bad');return say(m,`UPDATE a mano sin sp_* → ERROR HT004 · RN-29: cambio de estado de la habitacion ${n} sin usuario responsable; usar los procedimientos sp_* · ROLLBACK`,'bad'),false}
+  R[n].e=to;if(to!=='OCUPADA')R[n].q='';H.unshift(`${n} · ${from} → ${to} · ${who} · ahora`);pipe('ok','ok','ok');drawR();drawH(true);
+  say(m,`UPDATE habitacion ${from} → ${to} · trigger AFTER: INSERT historial (responsable ${who})${extra||''}`,'good');return true}
+document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{if(b.dataset.ev==='reset')return resetR();const m=$('hmsg'),n=SEL,ev=b.dataset.ev,r=R[n];MT[n]=MT[n]||[];
+  if(ev==='salida'){if(r.e!=='OCUPADA'){pipe('off','off','off');return say(m,'ERROR HT005 · RN-31: solo una reserva EN_CURSO registra salida','bad')}cambio(n,'EN_LIMPIEZA','Carla',m,' · reserva FINALIZADA')}
+  else if(ev==='limpieza'){if(r.e!=='EN_LIMPIEZA'){pipe('off','off','off');return say(m,`ERROR HT003 · la habitacion ${n} esta ${r.e}, no EN_LIMPIEZA`,'bad')}cambio(n,'DISPONIBLE','Carla',m)}
+  else if(ev==='directo'){cambio(n,r.e==='DISPONIBLE'?'FUERA_DE_SERVICIO':r.e==='OCUPADA'?'MANTENIMIENTO':'DISPONIBLE',null,m)}
+  else if(ev==='mant'){const t=$('tmant').value;
+    if(r.e==='MANTENIMIENTO'){if(MT[n].includes(t)){pipe('off','off','off');return say(m,'ERROR 23P01 · conflicting key value violates exclusion constraint "ex_mantenimiento_sin_superposicion" (mismo tipo, misma habitación, fechas cruzadas)','bad')}
+      MT[n].push(t);drawR();pipe('off','off','off');return say(m,`INSERT mantenimiento (${n}, ${t}) · otro tipo en la misma habitación: relación N:M · el estado ya es MANTENIMIENTO`,'good')}
+    if(cambio(n,'MANTENIMIENTO','Rosa',m,` · INSERT mantenimiento (${t})`)){MT[n].push(t);drawR()}}
+  else if(ev==='fin'){if(!MT[n].length){pipe('off','off','off');return say(m,'ERROR HT006 · el mantenimiento no existe','bad')}const t=MT[n].shift();
+    if(MT[n].length){drawR();pipe('off','off','off');return say(m,`${t} finalizado · sigue en MANTENIMIENTO por ${MT[n].join(', ')}`,'good')}cambio(n,'DISPONIBLE','Rosa',m,` · ${t} finalizado`)}});
+
+/* 6 politicas */
+(function(){const s=$('tl');el('line',{x1:20,y1:70,x2:540,y2:70,stroke:'var(--line)','stroke-width':4},s);
+  el('rect',{x:432,y:58,width:108,height:24,rx:4,fill:'rgba(255,197,61,.3)'},s);
+  el('line',{x1:432,y1:40,x2:432,y2:100,stroke:'var(--warn)','stroke-width':2,'stroke-dasharray':'5 4'},s);
+  const a=el('text',{x:432,y:30,'text-anchor':'middle','font-family':'var(--mono)','font-size':15,fill:'var(--warn)','font-weight':700},s);a.textContent='48 h';
+  el('rect',{x:534,y:52,width:12,height:36,rx:3,fill:'var(--c-op)'},s);
+  const b=el('text',{x:540,y:125,'text-anchor':'end','font-family':'var(--mono)','font-size':15,fill:'var(--c-op)','font-weight':700},s);b.textContent='ingreso 14:00';
+  const c=el('text',{x:20,y:125,'font-family':'var(--mono)','font-size':15,fill:'var(--muted)'},s);c.textContent='10 días antes';
+  el('circle',{id:'tlc',cx:20,cy:70,r:12,fill:'var(--ok)',stroke:'var(--bg)','stroke-width':3},s)})();
+function upd6(){const h=+$('rng2').value,x=540-h/240*520,p=h>=48?1:.5;$('tlc').setAttribute('cx',x);$('tlc').setAttribute('fill',p===1?'var(--ok)':'var(--warn)');
+  $('tlmsg').innerHTML=`${h} h antes → fn_porcentaje_reembolso = <b class="${p===1?'ok':'warn'}">${p.toFixed(2)}</b> → reembolso de 600: <b>${(600*p).toFixed(2)}</b>`}
+$('rng2').oninput=upd6;
+(function(){const s=$('rsm');const d=el('defs',{},s);const m=el('marker',{id:'a6',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:8,markerHeight:8,orient:'auto'},d);el('path',{d:'M0 0L10 5L0 10z',fill:'var(--muted)'},m);
+  const N={CONFIRMADA:[110,150,'var(--c-op)'],EN_CURSO:[380,150,'var(--ok)'],FINALIZADA:[650,150,'var(--muted)'],CANCELADA:[380,45,'var(--muted)'],NO_PRESENTADA:[380,255,'var(--muted)']};
+  [['M200 150H290','ingreso',245,140],['M470 150H560','salida',515,140],['M200 135L290 62','sp_cancelar',215,88],['M200 165L290 238','23:59',225,222]].forEach(p=>{el('path',{d:p[0],'marker-end':'url(#a6)'},s);const t=el('text',{class:'lbl2',x:p[2],y:p[3],'text-anchor':'middle'},s);t.textContent=p[1]});
+  for(const k in N){const g=el('g',{'data-st':k},s);el('rect',{x:N[k][0]-90,y:N[k][1]-22,width:180,height:44,rx:9,style:`stroke:${N[k][2]}`},g);const t=el('text',{x:N[k][0],y:N[k][1]+6,'text-anchor':'middle'},g);t.textContent=k.replace('_',' ');
+    if(['FINALIZADA','CANCELADA','NO_PRESENTADA'].includes(k)){const l=el('text',{class:'lock',x:N[k][0]+76,y:N[k][1]-12},g);l.textContent='🔒'}}
+  const t=el('text',{class:'lbl2',x:560,y:60},s);t.textContent='🔒 estado final: RN-34'})();
+function hit(k){document.querySelectorAll('#rsm [data-st]').forEach(g=>g.classList.toggle('hit',g.dataset.st===k))}
+document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const m=$('rsmsg'),k=b.dataset.rs;if(k==='reset'){$('rng2').value=240;return hooks[5]()}
+  if(k==='upd'){hit('CANCELADA');say(m,'ERROR HT005 · trg_reserva_transicion · RN-34: la reserva 7 esta CANCELADA y no admite cambios','bad')}
+  else if(k==='canc'){hit('CANCELADA');say(m,'ERROR HT005 · sp_cancelar · RN-32: la reserva 7 esta CANCELADA y no se puede cancelar','bad')}
+  else if(k==='ns1'){hit('');say(m,'ERROR HT005 · RN-33: el dia 2026-11-20 se cierra a las 23:59','bad')}
+  else{hit('NO_PRESENTADA');say(m,'NOTICE RN-33: reservas CONFIRMADA sin ingreso → NO_PRESENTADA (sin reembolso) · programable con pg_cron: 59 23 * * *','good')}});
+hooks[5]=()=>{upd6();hit('');say($('rsmsg'),'Ejecutar una operación sobre una reserva.')};
+
+/* 7 sp_reservar + concurrencia */
+const ST=[['fn_exigir_rol(huesped), fn_exigir_rol(registrado_por)','cuenta ACTIVA y rol · HT007 / HT004'],['validar fechas, 30 noches y capacidad','RN-15 · RN-17 · HT006'],['select habitacion … for update skip locked','sin reservas ni mantenimientos cruzados · HT002'],['v_total := fn_calcular_total(…)','noches × tarifa vigente · RN-19'],['insert into reserva … CONFIRMADA','trg_reserva_validar_insert · EXCLUDE · RN-22, RN-38'],['call sp_registrar_movimiento(PAGO)','billetera for update · saldo ≥ 0 · HT001'],['fin del CALL → COMMIT','reserva + pago + saldo, juntos']];
+let TX=[];function drawSt(){$('steps').innerHTML=ST.map((s,i)=>`<div class="step" id="st${i}"><span class="n">${i+1}</span><span><span class="t">${s[0]}</span><span class="c">${s[1]}</span></span></div>`).join('')}
+function resetTx(){TX.forEach(clearTimeout);TX=[];drawSt();say($('txmsg'),'Seleccionar huésped → ejecutar.')}
+document.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{resetTx();if(b.dataset.tx==='reset')return;const ok=b.dataset.tx==='ok',fail=ok?99:5,m=$('txmsg');
+  ST.forEach((_,i)=>TX.push(setTimeout(()=>{if(i>fail)return;const e=$('st'+i);
+    if(i===fail){e.classList.add('fail');say(m,'ERROR HT001 · RN-10: saldo insuficiente: disponible 400.00, requerido 1100.00','bad');
+      TX.push(setTimeout(()=>{for(let k=0;k<fail;k++)$('st'+k).classList.replace('done','undone');say(m,'ROLLBACK del CALL entero · el INSERT del paso 5 desaparece · 0 reservas, 0 movimientos, saldo 400.00','bad')},1300));return}
+    e.classList.add('done');if(i===6)say(m,'COMMIT · reserva 202 CONFIRMADA · PAGO 600.00 · saldo Ana 1000.00','good')},400+i*550)))});
+let CC=[];
+function drawSuites(n){$('suites').innerHTML=`<div class="suite ${n===1?'busy':''}" id="s301">301<small>${n===1?'ocupada por Maria':'libre'}</small></div><div class="suite" id="s302">302<small>libre</small></div>`;$('ta').innerHTML='';$('tb').innerHTML=''}
+function tok(tr,txt,bg,left){const t=document.createElement('div');t.className='tok';t.style.background=bg;t.style.left='6px';t.textContent=txt;$(tr).appendChild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.style.left=left));return t}
+function runCC(n){CC.forEach(clearTimeout);CC=[];drawSuites(n);const m=$('ccmsg');say(m,'A y B ejecutan sp_reservar(SUITE) a la vez…');
+  const a1=n===2?'301':'302';
+  CC.push(setTimeout(()=>{tok('ta',`bloquea ${a1}`,'var(--warn)','34%');$('s'+a1).classList.add('lock');$('s'+a1).querySelector('small').textContent='bloqueada por A'},300));
+  CC.push(setTimeout(()=>{if(n===2){tok('tb','salta 301 → bloquea 302','var(--warn)','30%');$('s302').classList.add('lock');$('s302').querySelector('small').textContent='bloqueada por B'}
+    else{tok('tb','302 bloqueada → HT002','var(--err)','30%')}},1100));
+  CC.push(setTimeout(()=>{tok('ta','COMMIT','var(--ok)','78%');$('s'+a1).className='suite taken';$('s'+a1).querySelector('small').textContent='Pedro (A)'},2000));
+  CC.push(setTimeout(()=>{if(n===2){tok('tb','COMMIT','var(--ok)','78%');$('s302').className='suite taken';$('s302').querySelector('small').textContent='Ana (B)';say(m,'A → 301, B → 302 · nadie espera a nadie · probado: sesión A 301, sesión B 302','good')}
+    else say(m,'B recibe HT002 en 0.1 s en vez de quedarse esperando a A · si dos se cruzaran igual, el EXCLUDE rechaza a una (23P01)','bad')},2600))}
+document.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{if(b.dataset.cc==='0'){CC.forEach(clearTimeout);drawSuites(2);return say($('ccmsg'),'A y B reservan una suite para las mismas fechas al mismo tiempo.')}runCC(+b.dataset.cc)});
+hooks[6]=()=>{resetTx();CC.forEach(clearTimeout);drawSuites(2);say($('ccmsg'),'A y B reservan una suite para las mismas fechas al mismo tiempo.')};
+
+/* 8 excepciones */
+const EX=[
+ ['HT001','var(--err)','Saldo insuficiente','RN-10: saldo insuficiente: disponible 400.00, requerido 1100.00','sp_registrar_movimiento','<span class="k">raise exception</span> <span class="s">\'RN-10: saldo insuficiente: disponible %, requerido %\'</span>, v_saldo, p_monto\n    <span class="k">using errcode</span> = <span class="e">\'HT001\'</span>;','No tienes saldo suficiente. Recarga tu billetera en recepción.'],
+ ['HT002','var(--warn)','Sin disponibilidad','RN-18: no hay habitaciones libres del tipo 4 del 2026-11-11 al 2026-11-13','sp_reservar · sp_registrar_ingreso','<span class="k">if</span> v_habitacion <span class="k">is null then</span>\n    <span class="k">raise exception</span> <span class="s">\'RN-18: no hay habitaciones libres del tipo % del % al %\'</span>, …\n        <span class="k">using errcode</span> = <span class="e">\'HT002\'</span>;','No quedan suites para esas fechas. Prueba otras fechas u otro tipo.'],
+ ['HT003','var(--c-hab)','Transición de habitación','RN-28: habitacion 301 OCUPADA -> MANTENIMIENTO requiere trasladar antes al huesped','trg_habitacion_validar_transicion','<span class="k">if</span> old.estado = <span class="s">\'OCUPADA\'</span> <span class="k">and</span> new.estado <span class="k">in</span> (<span class="s">\'MANTENIMIENTO\'</span>, <span class="s">\'FUERA_DE_SERVICIO\'</span>) <span class="k">then</span>\n    <span class="k">raise exception</span> <span class="s">\'RN-28: …\'</span> <span class="k">using errcode</span> = <span class="e">\'HT003\'</span>;','La habitación está ocupada: traslada al huésped antes del mantenimiento.'],
+ ['HT004','var(--c-cuentas)','Operación no permitida','RN-29: cambio de estado de la habitacion 102 sin usuario responsable; usar los procedimientos sp_*','fn_exigir_rol · triggers de historial e inmutabilidad','<span class="k">if</span> v_usuario <span class="k">is null then</span>\n    <span class="k">raise exception</span> <span class="s">\'RN-29: cambio de estado … sin usuario responsable\'</span>\n        <span class="k">using errcode</span> = <span class="e">\'HT004\'</span>;','No tienes permiso para esta operación.'],
+ ['HT005','var(--c-op)','Estado de la reserva','RN-34: la reserva 7 esta CANCELADA y no admite cambios','trg_reserva_transicion · sp_cancelar · sp_registrar_ingreso','<span class="k">if</span> old.estado <span class="k">in</span> (<span class="s">\'FINALIZADA\'</span>, <span class="s">\'CANCELADA\'</span>, <span class="s">\'NO_PRESENTADA\'</span>) <span class="k">then</span>\n    <span class="k">raise exception</span> <span class="s">\'RN-34: …\'</span> <span class="k">using errcode</span> = <span class="e">\'HT005\'</span>;','Esta reserva ya fue cancelada y no se puede modificar.'],
+ ['HT006','var(--muted)','Dato inválido','RN-23: el documento no corresponde al titular de la reserva','sp_reservar · sp_registrar_ingreso · trg_reserva_validar_insert','<span class="k">if</span> p_documento <span class="k">is distinct from</span> v_documento <span class="k">then</span>\n    <span class="k">raise exception</span> <span class="s">\'RN-23: …\'</span> <span class="k">using errcode</span> = <span class="e">\'HT006\'</span>;','El documento no coincide con el titular de la reserva.'],
+ ['HT007','var(--gold)','Cuenta bloqueada','RN-05: la cuenta 7 esta BLOQUEADA y no puede operar','fn_exigir_rol (tras 5 intentos en sp_registrar_acceso)','<span class="k">if</span> v_estado &lt;&gt; <span class="s">\'ACTIVA\'</span> <span class="k">then</span>\n    <span class="k">raise exception</span> <span class="s">\'RN-05: …\'</span> <span class="k">using errcode</span> = <span class="e">\'HT007\'</span>;','Tu cuenta está bloqueada por 5 intentos fallidos. Acércate a recepción.']];
+$('errs').innerHTML=EX.map((e,i)=>`<div class="ec" style="--c:${e[1]}" data-ex="${i}"><b>${e[0]}</b><span>${e[2]}</span></div>`).join('');
+function showEx(i){const e=EX[i];document.querySelectorAll('[data-ex]').forEach(x=>x.classList.toggle('act',+x.dataset.ex===i));
+  $('ereal').textContent=`ERROR ${e[0]}: ${e[3]}`;$('ecode').innerHTML=`<span class="c">-- ${e[4]}</span>\n${e[5]}`;$('etoast').style.setProperty('--c',e[1]);$('etoast').textContent=e[6]}
+document.querySelectorAll('[data-ex]').forEach(x=>x.onclick=()=>showEx(+x.dataset.ex));
+hooks[7]=()=>showEx(0);
+
+/* 9 pruebas */
+const TB=[['A · funciones',7],['B · billetera y reserva atómica',12],['C · cancelación y estados finales',6],['D · ingreso, triggers y salida',12],['E · mantenimiento N:M',5],['F · inmutabilidad, cuentas, no-show',8],['G · restricciones como última barrera',3]];
+$('tbars').innerHTML=TB.map(t=>`<div class="tb"><span>${t[0]}</span><div class="bar"><i data-n="${t[1]}"></i></div><span class="v">${t[1]}/${t[1]}</span></div>`).join('');
+hooks[8]=()=>{document.querySelectorAll('#tbars i').forEach(i=>{i.style.width='0';setTimeout(()=>i.style.width='100%',300+(+i.dataset.n)*20)});
+  let k=0;const t=setInterval(()=>{k+=1;$('okc').textContent=k;if(k>=53)clearInterval(t)},22)};
+
+setTimeout(()=>$('nav').style.opacity=0,6000);
+go(Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1)));
+</script>
+</body>
+</html>

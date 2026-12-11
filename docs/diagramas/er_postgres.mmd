@@ -1,0 +1,89 @@
+erDiagram
+  rol ||--o{ usuario : "tiene"
+  usuario ||--|| billetera : "posee"
+  billetera ||--o{ movimiento_billetera : "registra"
+  usuario ||--o{ registro_acceso : "intenta entrar"
+  usuario ||--o{ reserva : "es huésped de"
+  tipo_habitacion ||--o{ habitacion : "clasifica"
+  habitacion ||--o{ reserva : "se reserva"
+  reserva ||--o| estancia : "se aloja"
+  reserva ||--o{ movimiento_billetera : "pago / reembolso"
+  habitacion ||--o{ historial_estado_habitacion : "cambia de estado"
+  habitacion ||--o{ mantenimiento : "recibe"
+  tipo_mantenimiento ||--o{ mantenimiento : "clasifica"
+  habitacion ||--o{ incidencia : "reporta"
+  mantenimiento |o--o| incidencia : "atiende"
+  empleado ||--o{ tarea : "realiza"
+  habitacion ||--o{ tarea : "recibe"
+  mantenimiento |o--o{ tarea : "detalla"
+  usuario ||--o{ empleado : "registra (admin)"
+  usuario ||--o{ tarea : "asigna"
+  rol { int id_rol PK
+    varchar nombre "HUESPED RECEPCIONISTA ADMINISTRADOR" }
+  usuario { int id_usuario PK
+    int id_rol FK
+    varchar documento UK
+    varchar correo UK
+    text contrasena_hash "bcrypt"
+    varchar estado "ACTIVA BLOQUEADA BAJA"
+    smallint intentos_fallidos }
+  billetera { int id_billetera PK
+    int id_usuario FK
+    numeric saldo ">= 0" }
+  movimiento_billetera { int id_movimiento PK
+    int id_billetera FK
+    int id_reserva FK
+    varchar tipo "RECARGA PAGO REEMBOLSO RETIRO AJUSTE"
+    numeric monto }
+  registro_acceso { int id_acceso PK
+    int id_usuario FK
+    bool exitoso }
+  tipo_habitacion { int id_tipo PK
+    varchar nombre UK
+    smallint capacidad
+    numeric tarifa_noche }
+  habitacion { int id_habitacion PK
+    varchar numero UK
+    smallint piso
+    int id_tipo FK
+    varchar estado }
+  historial_estado_habitacion { int id_historial PK
+    int id_habitacion FK
+    varchar estado_anterior
+    varchar estado_nuevo
+    timestamp fecha_hora }
+  reserva { int id_reserva PK
+    int id_huesped FK
+    int id_habitacion FK
+    date fecha_llegada
+    date fecha_salida
+    numeric total
+    varchar estado }
+  estancia { int id_estancia PK
+    int id_reserva FK
+    timestamp fecha_hora_ingreso
+    timestamp fecha_hora_salida }
+  tipo_mantenimiento { int id_tipo_mantenimiento PK
+    varchar nombre UK
+    smallint duracion_estimada_dias }
+  mantenimiento { int id_mantenimiento PK
+    int id_habitacion FK
+    int id_tipo_mantenimiento FK
+    date fecha_inicio
+    date fecha_fin }
+  incidencia { int id_incidencia PK
+    int id_habitacion FK
+    char id_documento UK "ObjectId de MongoDB"
+    int id_mantenimiento FK }
+  empleado { int id_empleado PK
+    varchar documento UK
+    varchar cargo "LIMPIEZA MANTENIMIENTO CONSERJE"
+    varchar turno
+    varchar estado }
+  tarea { int id_tarea PK
+    int id_empleado FK
+    int id_habitacion FK
+    varchar tipo
+    smallint minutos_plazo
+    timestamp fecha_limite "calculada"
+    varchar estado }

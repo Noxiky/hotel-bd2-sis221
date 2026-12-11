@@ -1,0 +1,110 @@
+table dim_huesped
+	lineageTag: 2e7bcd5a-d930-46fb-bef2-5a10e9575a6a
+
+	column id_dim_huesped
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 71f6bcb9-7671-42f3-951a-fce09dbd88d6
+		summarizeBy: none
+		sourceColumn: id_dim_huesped
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_huesped
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3ce835a1-9850-4d3a-911a-129e2e22a4c7
+		summarizeBy: none
+		sourceColumn: id_huesped
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre_completo
+		dataType: string
+		lineageTag: 972def9d-9d50-42b5-bf7b-7ef1844d0379
+		summarizeBy: none
+		sourceColumn: nombre_completo
+
+		annotation SummarizationSetBy = Automatic
+
+	column documento
+		dataType: string
+		lineageTag: a2ff8110-cadb-4b3f-9e42-52d0d5fc1977
+		summarizeBy: none
+		sourceColumn: documento
+
+		annotation SummarizationSetBy = Automatic
+
+	column correo
+		dataType: string
+		lineageTag: b7f9ec82-3f43-4ab7-a3ef-c641bcda80b1
+		summarizeBy: none
+		sourceColumn: correo
+
+		annotation SummarizationSetBy = Automatic
+
+	column dominio_correo
+		dataType: string
+		lineageTag: 5a7dcd77-a0ee-436b-b204-d6fd856f73ed
+		summarizeBy: none
+		sourceColumn: dominio_correo
+
+		annotation SummarizationSetBy = Automatic
+
+	column telefono
+		dataType: string
+		lineageTag: ef048879-6b83-48c9-b75a-694b28a13e41
+		summarizeBy: none
+		sourceColumn: telefono
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_cuenta
+		dataType: string
+		lineageTag: 98cba5f8-04cf-4a23-b0e9-0cbda1db5688
+		summarizeBy: none
+		sourceColumn: estado_cuenta
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_registro
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 200e5cdd-9ce4-449e-a04b-323bf72a8e33
+		summarizeBy: none
+		sourceColumn: fecha_registro
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estancias
+		dataType: int64
+		formatString: 0
+		lineageTag: cc6db987-9485-4ce4-8e69-1363870eb263
+		summarizeBy: none
+		sourceColumn: estancias
+
+		annotation SummarizationSetBy = Automatic
+
+	column segmento
+		dataType: string
+		lineageTag: 375a99ee-6664-4eeb-98d2-d997a293960b
+		summarizeBy: none
+		sourceColumn: segmento
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_huesped = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="dim_huesped"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Table
+

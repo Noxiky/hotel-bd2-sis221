@@ -1,0 +1,68 @@
+table dim_tipo_habitacion
+	lineageTag: 4622895b-6d45-4627-8f8c-9a7a37fa992e
+
+	column id_dim_tipo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 719522f0-a896-4849-aed7-daaed4260cd7
+		summarizeBy: none
+		sourceColumn: id_dim_tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_tipo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68b830ad-6ef9-4c74-a60a-4ec51039dc7c
+		summarizeBy: none
+		sourceColumn: id_tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: 7c0baca7-66b0-46e6-ad68-cfa0a38c51f6
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacidad
+		dataType: int64
+		formatString: 0
+		lineageTag: 10736413-ea49-4385-8fa8-7c2d780e4340
+		summarizeBy: none
+		sourceColumn: capacidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column tarifa_noche
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8440dae3-548b-4333-bbbb-b4f18879a1af
+		summarizeBy: none
+		sourceColumn: tarifa_noche
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_precio
+		dataType: string
+		lineageTag: 0d638dab-bbdf-4f6a-8457-a2be87488650
+		summarizeBy: none
+		sourceColumn: categoria_precio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_tipo_habitacion = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="dim_tipo_habitacion"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Table
+

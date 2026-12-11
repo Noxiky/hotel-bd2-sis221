@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph PG["PostgreSQL · hotel_db"]
+    reserva["reserva<br/>id_reserva"]
+    usuario["usuario<br/>id_usuario"]
+    habitacion["habitacion<br/>id_habitacion"]
+    incidencia["incidencia<br/>id_documento"]
+  end
+  subgraph MG["MongoDB · hotel_nosql"]
+    resenas["<b>resenas</b><br/>id_reserva · id_huesped · id_habitacion<br/>calificacion 1–5 · aspectos{5}<br/>comentario · etiquetas[] · fotos[]<br/>respuestas[] embebidas"]
+    conv["<b>conversaciones</b> = pantalla Mensajes<br/>id_huesped · id_reserva · asunto · estado<br/>mensajes[] {autor, texto, fecha}<br/>no_leidos{huesped, recepcion}"]
+    inc["<b>incidencias</b><br/>_id · id_incidencia · id_habitacion<br/>categoria · gravedad · titulo<br/>fotos[] · comentarios[] · historial[]"]
+    ev["<b>eventos</b><br/>tipo · id_usuario · fecha<br/>datos{} distinto por tipo · TTL 1 año"]
+    gfs["<b>fotos.files / fotos.chunks</b><br/>GridFS"]
+  end
+  reserva -- "id_reserva (FINALIZADA)" --> resenas
+  usuario -- "id_huesped" --> conv
+  usuario -- "id_usuario" --> ev
+  habitacion -- "id_habitacion" --> inc
+  incidencia <-- "id_documento = _id (hex)" --> inc
+  resenas -- "fotos[].id_archivo" --> gfs
+  inc -- "fotos[].id_archivo" --> gfs

@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[letterpaper,left=25mm,right=25mm,top=22mm,bottom=22mm]{geometry}
+\definecolor{azul}{HTML}{153D63}
+\definecolor{verde}{HTML}{16716C}
+\definecolor{gris}{HTML}{55616B}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{2em}
+\newcommand{\seccion}[1]{\vspace{0.8em}{\large\bfseries\color{azul}#1}\par\vspace{-0.2em}}
+\newcommand{\tema}[1]{\textbf{\color{verde}#1.}}
+\begin{document}
+
+\begin{minipage}[c]{0.38\linewidth}
+\includegraphics[width=\linewidth]{assets/logo_ucb_recortado.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}
+\raggedleft
+{\small\color{gris} Base de Datos II (SIS-221)}\par
+{\small\color{gris} Proyecto final --- Octubre de 2026}
+\end{minipage}
+\par\vspace{5mm}
+{\LARGE\bfseries\color{azul} Regla de negocio}\par
+\vspace{1mm}
+{\Large\color{azul} Sistema de reservas de hotel}\par
+\vspace{3mm}
+{\small\textbf{Integrantes:} Anton Jimenez, Kael Lopez, Jhon Huayhua}\par
+\vspace{1mm}
+{\color{verde}\rule{\linewidth}{1.2pt}}
+
+\seccion{1. Contexto del negocio}
+
+El hotel es un establecimiento de hospedaje de una sola sede que ofrece alojamiento por noche. Dispone de habitaciones de distintos tipos, como simple, doble y suite, que se diferencian por su capacidad y por su tarifa. Su ingreso proviene del alquiler de habitaciones; no ofrece restaurante ni otros consumos con cargo a la habitación.
+
+En los últimos meses, la demanda de alojamiento ha crecido. El hotel registra sus reservas en hojas de cálculo y en un cuaderno de recepción, sin una fuente única de información. Esta forma de trabajo ha generado reservas duplicadas para una misma habitación y fecha, cobros registrados dos veces o no registrados, y huéspedes asignados a habitaciones que se encontraban en limpieza o en reparación. Además, el hotel no puede saber con certeza qué habitaciones estarán libres en una fecha determinada, cuánto se ocupa en cada temporada ni quiénes son sus huéspedes frecuentes.
+
+\seccion{2. Funcionamiento del negocio}
+
+\tema{Habitaciones y tarifas} Cada habitación tiene un número único, pertenece a un tipo y se ubica en un piso. La tarifa se fija por tipo de habitación y por noche. El precio de una reserva se determina al confirmarla y no cambia aunque la tarifa se modifique después.
+
+\tema{Cuentas} Toda persona que desee hospedarse debe registrar una cuenta, identificada por su documento de identidad y su correo electrónico. Cada persona tiene una sola cuenta. El acceso se realiza con usuario y contraseña. El personal del hotel ingresa con cuentas propias y solo realiza las operaciones que corresponden a su función.
+
+\tema{Billetera} El hotel no recibe pagos con tarjeta ni mediante pasarelas de pago. Cada cuenta de huésped tiene una billetera con saldo en bolivianos. El huésped carga saldo entregando efectivo en recepción, y sus reservas se pagan descontando ese saldo. El saldo nunca es negativo. Cada carga, pago o devolución queda registrada como un movimiento que no se modifica ni se elimina.
+
+\tema{Reservas} El huésped solicita un tipo de habitación, las fechas de llegada y de salida y la cantidad de personas. La reserva se confirma solo si existe una habitación de ese tipo libre durante todas las noches solicitadas, si la cantidad de personas no supera su capacidad y si el saldo de la billetera cubre el total. La asignación de una habitación concreta y el cobro se realizan en una misma operación. Una habitación no puede tener dos reservas activas con noches en común; el día de salida de una reserva puede ser el día de llegada de otra. Las reservas canceladas se conservan con su estado; no se eliminan.
+
+\tema{Estadía} La confirmación de la reserva no requiere aprobación del personal. La recepción interviene cuando el huésped llega: verifica que su documento corresponda al titular de la reserva y registra el ingreso. Al terminar la estadía, registra la salida. Cada reserva tiene un solo ingreso y una sola salida.
+
+\tema{Estado de las habitaciones} Cada habitación se encuentra en uno de estos estados: disponible, ocupada, en limpieza, en mantenimiento o fuera de servicio. Pasa a ocupada al registrarse el ingreso y a limpieza al registrarse la salida; vuelve a disponible cuando termina su preparación. Solo se aloja a un huésped en una habitación disponible. La condición de reservada no es un estado de la habitación: la disponibilidad en fechas futuras se determina a partir de las reservas registradas y de los mantenimientos programados.
+
+\seccion{3. Propósito del proyecto}
+
+En primer lugar, el hotel necesita registrar diariamente sus reservas, pagos, ingresos y salidas sin errores ni duplicidades. Con esa información ordenada, necesita analizar su actividad: qué tipos de habitación y qué temporadas generan mayor ocupación e ingresos, y cómo se comportan las cancelaciones. Finalmente, necesita conocer a sus huéspedes: con qué frecuencia regresan, qué habitaciones prefieren y con cuánta anticipación reservan.
+
+El proyecto se desarrolla en tres etapas sobre este mismo negocio: una base de datos transaccional, un data warehouse con análisis en Power BI y una base de datos NoSQL.
+
+\seccion{4. Delimitaciones}
+
+\begin{itemize}
+\setlength{\itemsep}{0.15em}
+ \item El hotel opera en una sola sede.
+ \item Solo se registra el alojamiento por noche; se excluyen restaurante, minibar, lavandería y otros consumos.
+ \item Los pagos se realizan únicamente con la billetera, cargada en efectivo en recepción. No se incluyen pasarela de pagos, tarjetas ni transferencias bancarias.
+ \item Los montos se expresan en bolivianos. No se incluyen facturación fiscal ni cálculo de impuestos.
+ \item No se incluye integración con agencias de viaje ni plataformas externas de reservas.
+ \item No se incluye la gestión de personal, nómina ni inventario de insumos.
+ \item La solución se implementa como base de datos en PostgreSQL, sin aplicación web ni móvil.
+\end{itemize}
+
+\end{document}

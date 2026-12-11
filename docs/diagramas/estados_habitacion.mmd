@@ -1,0 +1,12 @@
+stateDiagram-v2
+  direction LR
+  [*] --> DISPONIBLE
+  DISPONIBLE --> OCUPADA : sp_registrar_ingreso
+  OCUPADA --> EN_LIMPIEZA : sp_registrar_salida
+  EN_LIMPIEZA --> DISPONIBLE : sp_terminar_limpieza / sp_terminar_tarea
+  DISPONIBLE --> MANTENIMIENTO : sp_programar_mantenimiento
+  EN_LIMPIEZA --> MANTENIMIENTO : sp_programar_mantenimiento
+  MANTENIMIENTO --> DISPONIBLE : sp_finalizar_mantenimiento
+  DISPONIBLE --> FUERA_DE_SERVICIO : sp_fuera_de_servicio
+  MANTENIMIENTO --> FUERA_DE_SERVICIO : sp_fuera_de_servicio
+  FUERA_DE_SERVICIO --> DISPONIBLE : sp_fuera_de_servicio(reactivar)

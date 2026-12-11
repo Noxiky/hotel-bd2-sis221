@@ -1,0 +1,125 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage[paperwidth=254mm,paperheight=142.875mm,left=15mm,right=15mm,top=12mm,bottom=11mm]{geometry}
+\definecolor{azul}{HTML}{153D63}
+\definecolor{verde}{HTML}{16716C}
+\definecolor{gris}{HTML}{55616B}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+\newcommand{\cabecera}[2]{%
+ {\small\color{gris} PROYECTO FINAL --- BASE DE DATOS II \hfill PARTE 1}\par
+ \vspace{2mm}
+ {\LARGE\bfseries\color{azul} #1}\par
+ {\small\color{gris} #2}\par
+ \vspace{1mm}{\color{verde}\rule{\linewidth}{1.2pt}}\par\vspace{2mm}}
+\newcommand{\pie}[1]{\vfill{\color{azul}\rule{\linewidth}{0.4pt}}\par
+ {\footnotesize\color{gris} Anton Jimenez · Kael Lopez · Jhon Huayhua --- Proyecto: hotel \hfill #1 / 4}}
+\newcommand{\subtitulo}[1]{{\large\bfseries\color{azul}#1}\par}
+\newenvironment{hotellista}{\begin{itemize}\setlength{\itemsep}{0.45em}\setlength{\parskip}{0pt}\setlength{\topsep}{0.2em}}{\end{itemize}}
+\begin{document}
+
+\cabecera{Hotel: qué negocio vamos a gestionar}{Regla de negocio y ámbito}
+
+El proyecto representa un \textbf{hotel de una sola sede} que ofrece habitaciones por noche. Gestiona reservas, recibe a los huéspedes y registra sus estancias y pagos.
+
+\vspace{3mm}
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Problema que queremos resolver}
+\begin{hotellista}
+ \item Evitar reservas incompatibles para una misma habitación.
+ \item Saber qué habitaciones están disponibles en las fechas solicitadas.
+ \item Mantener un registro claro de huéspedes, estancias y pagos.
+\end{hotellista}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Objetivo del sistema}
+Organizar la operación del hotel desde la reserva hasta la salida del huésped.
+
+\vspace{2mm}
+\textbf{Una regla de negocio} indica qué está permitido y qué debe cumplirse.
+
+Por ejemplo: no confirmar dos reservas que se superponen para la misma habitación.
+\end{minipage}
+
+\pie{1}
+\newpage
+
+\cabecera{Ámbito y participantes}{Qué vamos a cubrir y quién interviene}
+
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Dentro del proyecto}
+\begin{hotellista}
+ \item Habitaciones: número, tipo, capacidad y estado.
+ \item Huéspedes y responsable de cada reserva.
+ \item Reservas: fechas, habitación y cancelación.
+ \item Estancias: ingreso y salida.
+ \item Pagos asociados a la reserva o estancia.
+\end{hotellista}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Participantes}
+\begin{hotellista}
+ \item \textbf{Recepcionista:} consulta disponibilidad y registra reservas, ingresos, salidas y pagos.
+ \item \textbf{Administrador:} gestiona habitaciones, tarifas y permisos; consulta los registros.
+ \item \textbf{Huésped:} solicita alojamiento, proporciona sus datos y realiza los pagos.
+\end{hotellista}
+{\small En el alcance inicial, recepción opera el sistema por el huésped; no se incluye un portal de reservas.}
+\end{minipage}
+
+\vspace{2mm}
+{\small\textbf{Fuera del alcance:} restaurante, nómina, compras a proveedores, varias sedes e integración con agencias de viaje.}
+\pie{2}
+\newpage
+
+\cabecera{Reglas de negocio}{Condiciones que el sistema debe respetar}
+
+\begin{enumerate}
+\setlength{\itemsep}{0.6em}
+\setlength{\parskip}{0pt}
+ \item \textbf{Fechas válidas.} La salida debe ser posterior a la entrada. Se cobra por noches; el día de salida no cuenta como una noche ocupada.
+ \item \textbf{Sin doble reserva.} Una habitación no puede tener dos reservas confirmadas con noches coincidentes. Una reserva cancelada ya no bloquea esas fechas.
+ \item \textbf{Capacidad respetada.} La cantidad de huéspedes no puede superar la capacidad de la habitación.
+ \item \textbf{Habitación apta al ingreso.} No se puede registrar el ingreso en una habitación ocupada o fuera de servicio.
+ \item \textbf{Precio acordado.} La tarifa aceptada queda registrada al confirmar la reserva; un cambio posterior de tarifas no modifica ese acuerdo.
+ \item \textbf{Registros trazables.} Cada reserva tiene un responsable, una habitación y sus fechas. Cada pago se vincula a una reserva o estancia. Las cancelaciones se registran, no se borran.
+\end{enumerate}
+
+\pie{3}
+\newpage
+
+\cabecera{Datos necesarios y funcionamiento}{La información debe permitir comprobar las reglas}
+
+\begin{minipage}[t]{0.48\linewidth}
+\subtitulo{Datos que necesitamos}
+\begin{hotellista}
+ \item \textbf{Habitación:} número, tipo, capacidad, tarifa y estado.
+ \item \textbf{Huésped:} identificación, nombre y contacto.
+ \item \textbf{Reserva:} responsable, habitación, fechas, huéspedes, tarifa acordada y estado.
+ \item \textbf{Estancia:} reserva asociada, huéspedes e ingreso y salida reales.
+ \item \textbf{Pago:} reserva o estancia, monto, fecha y medio de pago.
+\end{hotellista}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\subtitulo{Ejemplo simple}
+Una persona solicita una habitación para un período de alojamiento.
+\begin{enumerate}
+\setlength{\itemsep}{0.45em}
+ \item Recepción comprueba fechas, capacidad y disponibilidad.
+ \item Registra al responsable y confirma la reserva con su tarifa.
+ \item Al llegar, registra el ingreso y los huéspedes.
+ \item Registra los pagos y, al terminar, la salida.
+\end{enumerate}
+\end{minipage}
+
+\vspace{2mm}
+{\small\textbf{Por definir con el grupo:} horarios de ingreso y salida, anticipos, penalizaciones, reembolsos y tratamiento de huéspedes que no se presentan.}
+\pie{4}
+
+\end{document}

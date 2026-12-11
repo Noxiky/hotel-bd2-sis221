@@ -1,0 +1,10 @@
+expression Servidor = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1c695a6d-2680-4fb6-8cb9-4c5714549651
+
+	annotation PBI_ResultType = Text
+
+expression BaseDatos = "hotel_dw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5e769bbb-1c63-4d6a-9a74-6d32e1b0fcc1
+
+	annotation PBI_ResultType = Text
+

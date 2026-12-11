@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guion de Defensa - Fase 3</title>
+<style>
+@page{size:A4;margin:16mm 17mm 18mm 17mm}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans","Segoe UI",Arial,sans-serif;color:#374151;font-size:10pt;line-height:1.45}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:9.2pt;color:#b45309}
+.hdr{border-left:4px solid #b45309;padding:2px 0 2px 14px;margin-bottom:14px}
+.kick{font-size:8.5pt;font-weight:700;letter-spacing:.06em;color:#64748b;text-transform:uppercase}
+h1{font-size:22pt;color:#0f172a;line-height:1.2;margin-top:8px}
+.sub{font-size:14pt;font-weight:700;color:#64748b}
+.team{font-size:11pt;margin-top:8px}
+.team b{color:#0f172a}
+.intro{margin-bottom:10px}
+.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:12px 14px 8px;margin-bottom:10px;break-inside:avoid}
+h2{font-size:15pt;color:#b45309;padding-bottom:4px;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
+h3{font-size:11pt;color:#0f172a;margin:8px 0 4px}
+ul{padding-left:18px;margin-bottom:6px}
+li{margin-bottom:3px}
+li b{color:#1f2937}
+.clic{font-size:9.5pt;color:#64748b;margin:-2px 0 4px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+tr{break-inside:avoid}
+th{background:#f8fafc;text-align:left;font-size:10pt;color:#475569;padding:6px 10px;border-bottom:1px solid #e2e8f0}
+td{padding:5px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+td.c{font-family:"Cascadia Code",Consolas,monospace;color:#b45309;font-size:9.2pt;width:120px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="kick">Base de Datos II · SIS-221</div>
+  <h1>Defensa del Data Warehouse</h1>
+  <div class="sub">Fase 3: Bronce, Plata, Oro, ETL y análisis de negocio</div>
+  <div class="team"><b>Equipo:</b> Anton Jimenez, Kael Lopez, Jhon Huayhua</div>
+</div>
+
+<p class="intro">Presentación: <code>04_data_warehouse/presentacion/presentacion_fase3_dw.html</code> (F pantalla completa, flechas para avanzar, L modo oscuro). Nueve diapositivas, diez minutos. Anton: portada, arquitectura, modelo y cierre. Jhon: calidad, ETL y verificación. Kael: los dos tableros de Power BI.</p>
+
+<div class="card">
+  <h2>1. Anton Jimenez</h2>
+  <h3>Diapositiva 1: Portada (0:20)</h3>
+  <ul><li>Fase 3: base analítica <code>hotel_dw</code> alimentada desde el OLTP de las fases 1 y 2.</li></ul>
+  <h3>Diapositiva 2: Arquitectura y origen de los datos (1:20)</h3>
+  <p class="clic">Clic en cada caja: hotel_db, bronce, plata, oro, análisis.</p>
+  <ul>
+    <li><b>Capas:</b> bronce copia el OLTP con <code>dblink</code> (1 499 filas), plata limpia (1 198 filas, 11 problemas), oro modela (5 dimensiones, 2 hechos). <code>hotel_dw</code> es una base aparte del OLTP.</li>
+    <li><b>Datos simulados:</b> <code>10_datos_historicos.sql</code> recorre cada día del 1/05 al 16/11/2026 con semilla fija (<code>setseed(0.2026)</code>), así todos obtienen los mismos datos.</li>
+    <li><b>Huéspedes:</b> 30 cuentas, 4 de la fase 1 y 26 ficticias; algunas con errores de captura puestos a propósito (espacios, mayúsculas, teléfonos con formato distinto y una persona con dos cuentas) para que plata tenga qué limpiar.</li>
+    <li><b>Reglas:</b> cada reserva, pago, ingreso, salida y cancelación se hace con los procedimientos de la fase 2, así los datos cumplen las 42 reglas. Supuestos: más demanda en julio y agosto, 30 % busca fin de semana, la cancelación sube con la anticipación.</li>
+  </ul>
+  <h3>Diapositiva 3: Modelo estrella (1:00)</h3>
+  <p class="clic">«Todo», luego fact_reservas y fact_ocupacion_diaria; clic en dim_tiempo.</p>
+  <ul>
+    <li><b>Dos granos:</b> ingresos y cancelaciones por reserva (357 filas); ocupación por habitación y día (1 990 filas). Una noche vacía no tiene reserva, así que la ocupación necesita su propia tabla de hechos.</li>
+    <li><b>Dimensiones compartidas</b> con clave subrogada <code>id_dim_*</code>. <code>dim_tiempo</code> se usa dos veces (llegada y fecha de reserva, la segunda inactiva). <code>canal</code> e <code>id_reserva</code> son dimensiones degeneradas.</li>
+  </ul>
+  <h3>Diapositiva 9: Resultado y siguientes fases (0:30)</h3>
+  <ul><li>17 de 17 verificaciones contra el OLTP; 2 tablas de hechos y 5 dimensiones. Sigue NoSQL el 24/11.</li></ul>
+</div>
+
+<div class="card">
+  <h2>2. Jhon Huayhua</h2>
+  <h3>Diapositiva 4: Calidad de datos en plata (1:00)</h3>
+  <p class="clic">Clic en «Datos del hotel» y en «Prueba: 21 registros sucios».</p>
+  <ul>
+    <li><b>Cuatro acciones:</b> CORREGIDO (<code>" carlos "</code> → Carlos), UNIFICADO (dos cuentas con el mismo documento), DESCARTADO, OBSERVADO. Todas quedan en <code>errores_calidad</code>.</li>
+    <li><b>Datos del hotel:</b> 100 % válidos; el OLTP ya filtra con check, FK y triggers.</li>
+    <li><b>Prueba:</b> <code>17_dw_prueba_calidad.sql</code> mete 21 registros sucios; plata detecta 40 problemas y el <code>rollback</code> los quita.</li>
+  </ul>
+  <h3>Diapositiva 5: ETL y log (1:10)</h3>
+  <p class="clic">Clic en <code>call dw.etl_ejecutar_todo()</code>, luego «Forzar error».</p>
+  <ul>
+    <li><b>Un CALL, cuatro capas:</b> 2 347 filas en menos de un segundo; una fila por tabla en <code>log_etl</code>, medida con <code>clock_timestamp()</code>.</li>
+    <li><b>Carga atómica:</b> los cuatro pasos van en un bloque <code>begin … exception</code>. Si falla, se revierte el bloque, el error se guarda en el log y el DW conserva la última carga buena. Sin <code>raise</code>, porque si no la fila de error también se revertiría.</li>
+  </ul>
+  <h3>Diapositiva 6: Verificación (0:50)</h3>
+  <p class="clic">Clic en <code>\i 16_dw_verificacion.sql</code>.</p>
+  <ul>
+    <li><b>17 de 17</b> comparaciones contra el OLTP: Bs 291 020 reservados, Bs 47 845 reembolsados, 63 canceladas, 23 no presentadas, 671 noches ocupadas.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>3. Kael Lopez</h2>
+  <h3>Diapositiva 7: Power BI · ingresos y reservas (1:20)</h3>
+  <p class="clic">Clic en la imagen para ampliar; o mostrar Power BI abierto.</p>
+  <ul>
+    <li><b>Conexión:</b> Power BI lee <code>hotel_dw</code> en PostgreSQL (proyecto <code>.pbip</code>): 7 tablas de oro, 9 relaciones, 15 medidas DAX. Los totales coinciden con el SQL.</li>
+    <li><b>Temporada:</b> julio y agosto dejan Bs 52 535 y 47 615 netos, mayo y junio unos 21 000 → tarifa alta en invierno, promociones en temporada baja.</li>
+    <li><b>Producto, canal y huéspedes:</b> SUITE = 33 % del ingreso con 2 habitaciones; el autoservicio cancela 20 % contra 13 % de recepción; 7 huéspedes frecuentes = 55 % del ingreso → fidelidad y confirmación previa.</li>
+  </ul>
+  <h3>Diapositiva 8: Power BI · ocupación (1:20)</h3>
+  <ul>
+    <li><b>Indicadores:</b> ocupación 34,3 %, ADR Bs 316, RevPAR Bs 108.</li>
+    <li><b>Semana y tipos:</b> viernes 49,6 %, miércoles y jueves 25 % → paquete entre semana. SIMPLE es la más ocupada (45 %) con RevPAR bajo → subir su tarifa.</li>
+    <li><b>Uso desigual:</b> DOBLE 103 al 52 % y 201 al 12 %, porque <code>sp_reservar</code> toma el número más bajo libre → rotar la asignación.</li>
+    <li><b>Demo:</b> reserva nueva, <code>call dw.etl_ejecutar_todo()</code> y Refresh: 357 → 358 reservas.</li>
+  </ul>
+</div>
+
+<h2 style="break-before:page">Preguntas probables</h2>
+<table>
+  <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
+  <tr><td>¿Por qué dos tablas de hechos?</td><td>Porque tienen grano distinto: una reserva y una habitación-día. En una sola tabla, la ocupación no podría contar las noches vacías.</td></tr>
+  <tr><td>¿Qué es una clave subrogada?</td><td>Un id propio del DW (<code>id_dim_*</code>) que no depende del OLTP; la clave natural se conserva aparte.</td></tr>
+  <tr><td>¿Por qué bronce no tiene restricciones?</td><td>Es una copia fiel: si el origen trae un error, bronce lo guarda para que plata lo registre y lo descarte.</td></tr>
+  <tr><td>¿Qué pasa si el ETL falla a la mitad?</td><td>El bloque se revierte entero, el error queda en <code>log_etl</code> y el DW sigue con la última carga correcta.</td></tr>
+  <tr><td>¿Por qué <code>clock_timestamp()</code> y no <code>current_timestamp</code>?</td><td><code>current_timestamp</code> es la hora de inicio de la transacción y no avanza: la duración saldría 0.</td></tr>
+  <tr><td>¿Cómo saben que el DW está bien?</td><td><code>16_dw_verificacion.sql</code>: 17 comparaciones contra el OLTP, todas OK.</td></tr>
+  <tr><td>¿De dónde salen los datos?</td><td>Simulación con semilla fija (<code>10_datos_historicos.sql</code>): huéspedes ficticios y operaciones hechas con los procedimientos de la fase 2. No son datos reales de un hotel.</td></tr>
+  <tr><td>¿Carga completa o incremental?</td><td>Completa (truncate + insert): con este volumen tarda menos de un segundo. El siguiente paso sería incremental por <code>fecha_registro</code>.</td></tr>
+</table>
+
+</body>
+</html>

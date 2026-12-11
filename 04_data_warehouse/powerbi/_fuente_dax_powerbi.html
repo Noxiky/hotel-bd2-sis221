@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Power BI y DAX - Hotel DW</title>
+<style>
+@page{size:A4;margin:16mm 17mm 18mm 17mm}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans","Segoe UI",Arial,sans-serif;color:#374151;font-size:10pt;line-height:1.45}
+code,pre{font-family:"Cascadia Code",Consolas,monospace;font-size:9.2pt;color:#b45309}
+pre{background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:6px 9px;margin:4px 0 6px;white-space:pre-wrap;color:#1f2937}
+.hdr{border-left:4px solid #b45309;padding:2px 0 2px 14px;margin-bottom:14px}
+.kick{font-size:8.5pt;font-weight:700;letter-spacing:.06em;color:#64748b;text-transform:uppercase}
+h1{font-size:22pt;color:#0f172a;line-height:1.2;margin-top:8px}
+.sub{font-size:14pt;font-weight:700;color:#64748b}
+.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:12px 14px 8px;margin-bottom:10px;break-inside:auto}
+h2,h3{break-after:avoid}
+h2{font-size:15pt;color:#b45309;padding-bottom:4px;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
+h3{font-size:11pt;color:#0f172a;margin:8px 0 4px}
+p{margin-bottom:5px}
+ul,ol{padding-left:18px;margin-bottom:6px}
+li{margin-bottom:3px}
+li b,p b{color:#1f2937}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+tr{break-inside:avoid}
+th{background:#f1f5f9;text-align:left;font-size:9.5pt;color:#475569;padding:5px 8px;border-bottom:1px solid #e2e8f0}
+td{padding:4px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+td.c{font-family:"Cascadia Code",Consolas,monospace;color:#b45309;font-size:9pt}
+.ojo{border-left:3px solid #d97706;background:#fffbeb;padding:6px 10px;margin:6px 0;font-size:9.6pt}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="kick">Base de Datos II · SIS-221 · Proyecto hotel</div>
+  <h1>Power BI y DAX</h1>
+  <div class="sub">Cómo funciona el tablero sobre hotel_dw</div>
+</div>
+
+<div class="card">
+  <h2>1. Qué hace Power BI en este proyecto</h2>
+  <p>El DW ya tiene los datos limpios y ordenados en la capa oro (modelo estrella). Power BI no limpia nada: <b>lee esas tablas, las relaciona y calcula indicadores</b> que después se dibujan en gráficos.</p>
+  <ol>
+    <li><b>Conexión:</b> PostgreSQL, servidor <code>localhost</code>, base <code>hotel_dw</code>, esquema <code>dw</code>.</li>
+    <li><b>Modo importar:</b> Power BI copia las tablas a su propia memoria. Si en PostgreSQL cambia algo, el tablero no se entera hasta que se pulsa <b>Actualizar (Refresh)</b>.</li>
+    <li><b>Modelo:</b> 7 tablas (5 dimensiones y 2 hechos), 9 relaciones y 15 medidas DAX.</li>
+    <li><b>Informe:</b> 2 páginas, Ingresos y Ocupación.</li>
+  </ol>
+  <h3>Formato .pbix y .pbip</h3>
+  <p><code>.pbix</code> es un solo archivo binario (el que hizo Jhon). <code>.pbip</code> guarda lo mismo como carpetas de texto: <code>hotel.SemanticModel</code> (tablas, relaciones, medidas en archivos <code>.tmdl</code>) y <code>hotel.Report</code> (páginas y gráficos). Por ser texto se puede generar con Python (<code>generar_pbip_postgres.py</code>) y versionar en GitHub.</p>
+</div>
+
+<div class="card">
+  <h2>2. Por qué el modelo estrella importa en Power BI</h2>
+  <p>Una relación en Power BI es igual que una FK: <b>dimensión (lado 1) → hecho (lado muchos)</b>. Cuando eliges un mes en un filtro, ese filtro baja por la relación desde <code>dim_tiempo</code> hasta <code>fact_reservas</code> y solo quedan las filas de ese mes. Eso se llama <b>contexto de filtro</b> y es la idea central de DAX.</p>
+  <table>
+    <tr><th>Dimensión</th><th>Filtra a</th><th>Ejemplo de uso</th></tr>
+    <tr><td class="c">dim_tiempo</td><td>los dos hechos</td><td>ingresos por mes, ocupación por día de la semana</td></tr>
+    <tr><td class="c">dim_habitacion</td><td>los dos hechos</td><td>103 contra 201</td></tr>
+    <tr><td class="c">dim_tipo_habitacion</td><td>los dos hechos</td><td>RevPAR de SUITE</td></tr>
+    <tr><td class="c">dim_huesped</td><td>fact_reservas</td><td>ingreso por huésped frecuente</td></tr>
+    <tr><td class="c">dim_estado_reserva</td><td>fact_reservas</td><td>canceladas, no presentadas</td></tr>
+  </table>
+  <p style="margin-top:6px"><code>fact_reservas</code> tiene <b>dos</b> fechas que apuntan a <code>dim_tiempo</code>: llegada y fecha de reserva. Power BI solo deja una relación activa entre dos tablas; la de llegada queda activa y la de reserva queda <b>inactiva</b> (línea punteada). Se usa solo cuando una medida la pide con <code>USERELATIONSHIP</code>.</p>
+</div>
+
+<div class="card">
+  <h2>3. DAX: medidas</h2>
+  <p>DAX es el lenguaje de fórmulas de Power BI. Una <b>medida</b> es un cálculo que no se guarda fila por fila: se recalcula cada vez según lo que esté filtrado en el gráfico. La misma medida <code>Reservas</code> da 357 en la tarjeta total y un número menor en la barra de cada mes.</p>
+  <p>Equivalente en SQL: una medida es como un <code>sum()</code> o <code>count()</code> donde el <code>where</code> y el <code>group by</code> los pone el gráfico.</p>
+  <h3>Funciones usadas</h3>
+  <table>
+    <tr><th style="width:150px">Función</th><th>Qué hace</th><th>En SQL sería</th></tr>
+    <tr><td class="c">COUNTROWS(t)</td><td>cuenta filas de la tabla filtrada</td><td><code>count(*)</code></td></tr>
+    <tr><td class="c">SUM(t[col])</td><td>suma una columna</td><td><code>sum(col)</code></td></tr>
+    <tr><td class="c">DIVIDE(a, b)</td><td>divide; si b es 0 devuelve vacío en vez de error</td><td><code>a / nullif(b,0)</code></td></tr>
+    <tr><td class="c">CALCULATE(m, filtro)</td><td>calcula la medida cambiando el filtro</td><td>otro <code>where</code> u otro <code>join</code></td></tr>
+    <tr><td class="c">USERELATIONSHIP(a, b)</td><td>dentro de CALCULATE, usa la relación inactiva</td><td>hacer el join por otra columna</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>4. Las 15 medidas del tablero</h2>
+  <table>
+    <tr><th style="width:170px">Medida</th><th>Fórmula</th><th style="width:85px">Valor</th></tr>
+    <tr><td><b>Reservas</b></td><td class="c">COUNTROWS(fact_reservas)</td><td>357</td></tr>
+    <tr><td><b>Monto Reservado</b></td><td class="c">SUM(fact_reservas[total])</td><td>291 020</td></tr>
+    <tr><td><b>Monto Reembolsado</b></td><td class="c">SUM(fact_reservas[monto_reembolsado])</td><td>47 845</td></tr>
+    <tr><td><b>Ingreso Neto</b></td><td class="c">SUM(fact_reservas[ingreso_neto])</td><td>243 175</td></tr>
+    <tr><td><b>Ticket Promedio</b></td><td class="c">DIVIDE([Ingreso Neto], [Reservas])</td><td>681,16</td></tr>
+    <tr><td><b>Tasa de Cancelación</b></td><td class="c">DIVIDE(SUM(fact_reservas[es_cancelada]), [Reservas])</td><td>17,6 %</td></tr>
+    <tr><td><b>Tasa de No Presentación</b></td><td class="c">DIVIDE(SUM(fact_reservas[es_no_presentada]), [Reservas])</td><td>6,4 %</td></tr>
+    <tr><td><b>Noches Ocupadas</b></td><td class="c">SUM(fact_ocupacion_diaria[noche_ocupada])</td><td>671</td></tr>
+    <tr><td><b>Noches Disponibles</b></td><td class="c">SUM(fact_ocupacion_diaria[noche_disponible])</td><td>1 959</td></tr>
+    <tr><td><b>Noches en Mantenimiento</b></td><td class="c">SUM(fact_ocupacion_diaria[noche_mantenimiento])</td><td>31</td></tr>
+    <tr><td><b>Ocupación</b></td><td class="c">DIVIDE([Noches Ocupadas], [Noches Disponibles])</td><td>34,3 %</td></tr>
+    <tr><td><b>Ingreso Alojamiento</b></td><td class="c">SUM(fact_ocupacion_diaria[ingreso_noche])</td><td>≈ 212 280</td></tr>
+    <tr><td><b>ADR</b></td><td class="c">DIVIDE([Ingreso Alojamiento], [Noches Ocupadas])</td><td>316,36</td></tr>
+    <tr><td><b>RevPAR</b></td><td class="c">DIVIDE([Ingreso Alojamiento], [Noches Disponibles])</td><td>108,36</td></tr>
+    <tr><td><b>Reservas por Fecha de Reserva</b></td><td class="c">CALCULATE([Reservas], USERELATIONSHIP(fact_reservas[id_dim_tiempo_reserva], dim_tiempo[id_dim_tiempo]))</td><td>357</td></tr>
+  </table>
+  <p style="margin-top:6px">Noches disponibles: 10 habitaciones × 199 días = 1 990, menos 31 noches en mantenimiento = 1 959. Ingreso Alojamiento se obtiene como ADR × noches ocupadas (316,36 × 671).</p>
+  <div class="ojo">Las medidas se apoyan en otras: <code>Ocupación</code> usa <code>[Noches Ocupadas]</code> y <code>[Noches Disponibles]</code>. Así cada número se define una sola vez.</div>
+</div>
+
+<div class="card">
+  <h2>5. Indicadores hoteleros</h2>
+  <ul>
+    <li><b>Ocupación</b> = noches ocupadas / noches disponibles. Qué tan lleno está el hotel.</li>
+    <li><b>ADR</b> (Average Daily Rate) = ingreso de alojamiento / noches ocupadas. Precio promedio cobrado por noche vendida.</li>
+    <li><b>RevPAR</b> (Revenue Per Available Room) = ingreso de alojamiento / noches disponibles = Ocupación × ADR (0,343 × 316,36 ≈ 108,36). Junta precio y llenado: un hotel caro y vacío y uno barato y lleno pueden tener el mismo RevPAR.</li>
+  </ul>
+  <h3>Por qué Ingreso Neto (243 175) y Ingreso Alojamiento (≈ 212 280) no coinciden</h3>
+  <p>Miden cosas distintas en tablas distintas. <b>Ingreso Neto</b> sale de <code>fact_reservas</code>: lo pagado menos lo reembolsado, por reserva, e incluye lo retenido de cancelaciones y no presentaciones (noches que nunca se ocuparon) y reservas ya pagadas cuya estadía aún no llegó al corte. <b>Ingreso Alojamiento</b> sale de <code>fact_ocupacion_diaria</code>: solo noches efectivamente ocupadas hasta el corte.</p>
+  <h3>Por qué la medida con USERELATIONSHIP también da 357</h3>
+  <p>En el total no hay filtro de fecha, así que da lo mismo. La diferencia aparece por mes: con la relación activa, una reserva hecha en junio para llegar en julio cuenta en julio; con <code>USERELATIONSHIP</code> cuenta en junio. Sirve para ver cuándo se vende, no cuándo se ocupa.</p>
+</div>
+
+<div class="card">
+  <h2>6. «Demo en vivo» y la captura</h2>
+  <p>Las imágenes de las diapositivas 7 y 8 son <b>capturas</b> del tablero conectado a <code>hotel_dw</code>: no cambian. La tarjeta «Demo en vivo» no se refiere a la imagen: describe una demostración opcional con Power BI abierto. El rótulo se cambió a «Demo con Power BI abierto (opcional)» para no confundir.</p>
+  <h3>Pasos de la demo</h3>
+  <ol>
+    <li>En pgAdmin, sobre <code>hotel_db</code>: bloque 2 de <code>19_dw_demo_defensa.sql</code> (reserva nueva con <code>sp_reservar</code>).</li>
+    <li>Sobre <code>hotel_dw</code>: bloque 4, <code>call dw.etl_ejecutar_todo();</code>.</li>
+    <li>En Power BI: Inicio → <b>Actualizar</b>. Reservas pasa de 357 a 358.</li>
+  </ol>
+  <p>Esto muestra la cadena completa: OLTP → ETL → DW → tablero. Después, <code>16_dw_verificacion.sql</code> marca FALLO en los conteos fijos (esperan 357). Para volver: cerrar Power BI y correr <code>montar_hotel.ps1</code>.</p>
+  <h3>Si preguntan</h3>
+  <ul>
+    <li><b>¿Por qué importar y no DirectQuery?</b> Importar es más rápido y el DW se carga por lotes con el ETL; no cambia a cada segundo.</li>
+    <li><b>¿Por qué medidas y no columnas calculadas?</b> Una columna calculada se guarda por fila y no cambia con el filtro; una tasa o un promedio deben recalcularse según el mes o la habitación elegida.</li>
+    <li><b>¿Por qué DIVIDE y no «/»?</b> Si un filtro deja 0 reservas, «/» da error y DIVIDE deja la celda vacía.</li>
+  </ul>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+/* Hotel · sistema de tokens
+   Tier 1 primitivos -> Tier 2 semánticos -> tokens de componente.
+   Tema "noche" (verde inglés + oro) por defecto; "marfil" (claro) con [data-tema="marfil"].
+   Semántica fija: verde = confirmado/correcto · amarillo = aviso · rojo = alerta/error · azul = énfasis/información. */
+
+:root {
+  /* ---------- Tier 1: primitivos ---------- */
+  --forest-975: #050c09;
+  --forest-950: #08120e;
+  --forest-900: #0d1a15;
+  --forest-850: #12231c;
+  --forest-800: #172c24;
+  --forest-700: #1f3a2f;
+  --forest-600: #2b4d40;
+  --forest-500: #3d6655;
+  --gold-200: #f6e3b0;
+  --gold-300: #ecd08a;
+  --gold-400: #ddb763;
+  --gold-500: #c79d45;
+  --gold-600: #a27c31;
+  --gold-700: #735821;
+  --ivory-50: #f8f3e7;
+  --ivory-100: #ece4cf;
+  --ivory-300: #c5bda6;
+  --ivory-400: #a29b85;
+  --green-400: #45cf89;
+  --green-700: #1c7f4d;
+  --yellow-400: #f5c33b;
+  --yellow-700: #8f6200;
+  --red-400: #f25a55;
+  --red-700: #c0302c;
+  --blue-400: #5aa2ff;
+  --blue-700: #1f62cc;
+  --paper-50: #fdfbf6;
+  --paper-100: #f3eee2;
+  --paper-200: #e6dcc8;
+  --ink-900: #0f1d17;
+  --ink-700: #2f4038;
+  --ink-500: #56655d;
+
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* espaciado (base 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* radios */
+  --radius-xs: 3px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* tipografía: rol -> peso / tamaño / interlineado */
+  --type-display: 500 52px/1.02 var(--font-display);
+  --type-heading-xl: 600 36px/1.08 var(--font-display);
+  --type-heading-lg: 600 27px/1.12 var(--font-display);
+  --type-heading-md: 600 22px/1.2 var(--font-display);
+  --type-heading-sm: 650 15px/1.3 var(--font-body);
+  --type-title: 600 14px/1.35 var(--font-body);
+  --type-body: 400 14px/1.55 var(--font-body);
+  --type-label: 550 12.5px/1.3 var(--font-body);
+  --type-caption: 400 12px/1.4 var(--font-body);
+  --type-micro: 650 10.5px/1.2 var(--font-mono);
+  --type-data: 550 13px/1.3 var(--font-mono);
+  --type-metric: 600 36px/1 var(--font-mono);
+
+  /* movimiento */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-slow: 520ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+
+  /* layout */
+  --layout-sidebar: 252px;
+  --layout-max: 1400px;
+  --layout-topbar: 64px;
+}
+
+/* ---------- Tier 2: semánticos (noche) ---------- */
+:root,
+[data-tema="noche"] {
+  color-scheme: dark;
+  --color-bg-base: var(--forest-975);
+  --color-bg-surface: var(--forest-950);
+  --color-bg-elevated: var(--forest-850);
+  --color-bg-card: var(--forest-900);
+  --color-bg-card-strong: var(--forest-800);
+  --color-bg-overlay: rgba(2, 6, 4, .74);
+  --color-bg-input: var(--forest-975);
+  --color-bg-hover: var(--forest-800);
+  --color-bg-selected: color-mix(in oklab, var(--gold-500) 16%, var(--forest-850));
+
+  --color-text-primary: var(--ivory-50);
+  --color-text-secondary: var(--ivory-300);
+  --color-text-tertiary: var(--ivory-400);
+  --color-text-on-accent: #1d1505;
+
+  --color-accent: var(--gold-400);
+  --color-accent-strong: var(--gold-300);
+  --color-accent-soft: color-mix(in oklab, var(--gold-500) 16%, transparent);
+  --color-glow: var(--gold-300);
+  --color-glow-soft: color-mix(in oklab, var(--gold-400) 16%, transparent);
+  --color-brand: var(--forest-600);
+
+  --color-border: color-mix(in oklab, var(--gold-500) 14%, var(--forest-700));
+  --color-border-strong: color-mix(in oklab, var(--gold-500) 42%, var(--forest-600));
+  --color-divider: color-mix(in oklab, var(--ivory-50) 8%, transparent);
+
+  --color-success: var(--green-400);
+  --color-warning: var(--yellow-400);
+  --color-error: var(--red-400);
+  --color-info: var(--blue-400);
+  --color-maintenance: var(--yellow-400);
+  --color-live: var(--green-400);
+
+  --shadow-raised: 0 1px 0 rgba(255, 240, 200, .05) inset, 0 10px 30px rgba(0, 0, 0, .38);
+  --shadow-overlay: 0 18px 50px rgba(0, 0, 0, .55);
+  --shadow-modal: 0 30px 80px rgba(0, 0, 0, .7), 0 0 0 1px var(--color-border-strong);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--gold-400) 50%, transparent), 0 0 24px color-mix(in oklab, var(--gold-400) 22%, transparent);
+
+  --backdrop: radial-gradient(1100px 620px at 88% -12%, color-mix(in oklab, var(--forest-500) 40%, transparent), transparent 62%),
+              radial-gradient(900px 520px at -8% 108%, color-mix(in oklab, var(--gold-600) 16%, transparent), transparent 60%),
+              var(--forest-975);
+  --grid-line: color-mix(in oklab, var(--gold-400) 5%, transparent);
+}
+
+/* ---------- Tier 2: semánticos (marfil, claro) ---------- */
+[data-tema="marfil"] {
+  color-scheme: light;
+  --color-bg-base: var(--paper-100);
+  --color-bg-surface: var(--paper-50);
+  --color-bg-elevated: #ffffff;
+  --color-bg-card: #fffdf8;
+  --color-bg-card-strong: #ffffff;
+  --color-bg-overlay: rgba(15, 29, 23, .45);
+  --color-bg-input: #ffffff;
+  --color-bg-hover: var(--paper-200);
+  --color-bg-selected: color-mix(in oklab, var(--gold-500) 18%, #fff);
+
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-700);
+  --color-text-tertiary: var(--ink-500);
+  --color-text-on-accent: #fffaf0;
+
+  --color-accent: var(--gold-700);
+  --color-accent-strong: #5a4418;
+  --color-accent-soft: color-mix(in oklab, var(--gold-500) 20%, transparent);
+  --color-glow: var(--gold-600);
+  --color-glow-soft: color-mix(in oklab, var(--gold-500) 18%, transparent);
+  --color-brand: var(--forest-700);
+
+  --color-border: #ddd3bf;
+  --color-border-strong: #b89f72;
+  --color-divider: rgba(15, 29, 23, .09);
+
+  --color-success: var(--green-700);
+  --color-warning: var(--yellow-700);
+  --color-error: var(--red-700);
+  --color-info: var(--blue-700);
+  --color-maintenance: var(--yellow-700);
+  --color-live: var(--green-700);
+
+  --shadow-raised: 0 1px 2px rgba(40, 50, 30, .08), 0 8px 22px rgba(40, 50, 30, .08);
+  --shadow-overlay: 0 14px 40px rgba(40, 50, 30, .18);
+  --shadow-modal: 0 30px 80px rgba(40, 50, 30, .28), 0 0 0 1px var(--color-border-strong);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--gold-600) 50%, transparent);
+
+  --backdrop: radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--gold-300) 26%, transparent), transparent 60%), var(--paper-100);
+  --grid-line: rgba(115, 88, 33, .05);
+}
+
+/* ---------- tokens de componente ---------- */
+:root {
+  --button-radius: var(--radius-sm);
+  --button-padding-x: var(--space-4);
+  --button-height: 38px;
+  --button-primary-bg: linear-gradient(180deg, var(--color-accent-strong), var(--color-accent));
+  --button-primary-fg: var(--color-text-on-accent);
+  --button-secondary-border: var(--color-border-strong);
+  --button-secondary-fg: var(--color-text-primary);
+
+  --input-bg: var(--color-bg-input);
+  --input-border: var(--color-border);
+  --input-border-focus: var(--color-glow);
+  --input-radius: var(--radius-sm);
+  --input-height: 40px;
+
+  --card-bg: var(--color-bg-card);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-5);
+  --card-shadow: var(--shadow-raised);
+
+  --badge-radius: var(--radius-pill);
+  --toast-bg: var(--color-bg-elevated);
+  --toast-shadow: var(--shadow-overlay);
+  --modal-bg: var(--color-bg-elevated);
+  --modal-radius: var(--radius-xl);
+  --modal-shadow: var(--shadow-modal);
+  --drawer-width: 480px;
+  --nav-bg: color-mix(in oklab, var(--color-bg-surface) 94%, transparent);
+  --nav-item-active-bg: var(--color-bg-selected);
+  --nav-item-active-fg: var(--color-accent-strong);
+  --row-hover-bg: var(--color-bg-hover);
+  --focus-ring: 0 0 0 2px var(--color-bg-base), 0 0 0 4px var(--color-glow);
+}

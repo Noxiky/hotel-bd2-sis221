@@ -1,0 +1,118 @@
+table fact_ocupacion_diaria
+	lineageTag: facb634c-e131-4c56-b849-1dfc466b1827
+
+	column id_fact_ocupacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09836628-dcad-48e5-8422-6d3bea3a3153
+		summarizeBy: none
+		sourceColumn: id_fact_ocupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_tiempo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d38244e2-0439-451d-a3d7-1c58391cf442
+		summarizeBy: none
+		sourceColumn: id_dim_tiempo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_habitacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f72c36a7-dc58-4533-88ad-d4fa1bdf9c63
+		summarizeBy: none
+		sourceColumn: id_dim_habitacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_dim_tipo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4211730d-174f-4d5a-a621-60c107783631
+		summarizeBy: none
+		sourceColumn: id_dim_tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_reserva
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2b92ff92-28eb-4d50-a328-aaa986a23ec4
+		summarizeBy: none
+		sourceColumn: id_reserva
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_dia
+		dataType: string
+		lineageTag: 2decd7ff-91e1-403a-abc9-8b0343c5449c
+		summarizeBy: none
+		sourceColumn: estado_dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column noche_disponible
+		dataType: int64
+		formatString: 0
+		lineageTag: 810c0489-aa6f-450c-9d51-91e290d034fa
+		summarizeBy: none
+		sourceColumn: noche_disponible
+
+		annotation SummarizationSetBy = Automatic
+
+	column noche_ocupada
+		dataType: int64
+		formatString: 0
+		lineageTag: e4637cd6-5342-476c-a200-5d0906f4bc23
+		summarizeBy: none
+		sourceColumn: noche_ocupada
+
+		annotation SummarizationSetBy = Automatic
+
+	column noche_mantenimiento
+		dataType: int64
+		formatString: 0
+		lineageTag: de2009a3-cfe7-4dab-904b-f2c095e775a2
+		summarizeBy: none
+		sourceColumn: noche_mantenimiento
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingreso_noche
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fc8c9f97-1354-4852-8615-0ff1c546d52b
+		summarizeBy: none
+		sourceColumn: ingreso_noche
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_carga
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: fc989eaa-7beb-4307-8867-b3019e349624
+		summarizeBy: none
+		sourceColumn: fecha_carga
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_ocupacion_diaria = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="fact_ocupacion_diaria"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Exception
+

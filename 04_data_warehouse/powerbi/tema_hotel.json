@@ -1,0 +1,166 @@
+{
+  "name": "Hotel",
+  "dataColors": [
+    "#C8922F",
+    "#2F8F9D",
+    "#5B8DEF",
+    "#9B8CFF",
+    "#3DAA75",
+    "#E0605E",
+    "#7A8591",
+    "#E8C27A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1D2026",
+  "tableAccent": "#C8922F",
+  "good": "#3DAA75",
+  "neutral": "#D9A441",
+  "bad": "#E0605E",
+  "textClasses": {
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2026"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2026"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#3A404A"
+    },
+    "callout": {
+      "fontSize": 19,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2026"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontSize": 12,
+            "fontFamily": "Segoe UI Semibold",
+            "fontColor": {
+              "solid": {
+                "color": "#1D2026"
+              }
+            }
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E4DFD5"
+              }
+            },
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F2EC"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "fontSize": 19,
+            "color": {
+              "solid": {
+                "color": "#C8922F"
+              }
+            }
+          }
+        ],
+        "categoryLabels": [
+          {
+            "show": true,
+            "fontSize": 10,
+            "color": {
+              "solid": {
+                "color": "#5F6670"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "textbox": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "background": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "values": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "total": [
+          {
+            "fontSize": 9
+          }
+        ]
+      }
+    }
+  }
+}

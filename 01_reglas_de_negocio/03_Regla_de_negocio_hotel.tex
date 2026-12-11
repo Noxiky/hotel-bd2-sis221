@@ -1,0 +1,328 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[paperwidth=254mm,paperheight=142.875mm,left=15mm,right=15mm,top=12mm,bottom=11mm]{geometry}
+\definecolor{azul}{HTML}{153D63}
+\definecolor{verde}{HTML}{16716C}
+\definecolor{gris}{HTML}{55616B}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\totalpag}{13}
+\newcommand{\cabecera}[2]{%
+ {\small\color{gris} BASE DE DATOS II --- PROYECTO FINAL \hfill REGLA DE NEGOCIO}\par
+ \vspace{2mm}
+ {\LARGE\bfseries\color{azul} #1}\par
+ {\small\color{gris} #2}\par
+ \vspace{1mm}{\color{verde}\rule{\linewidth}{1.2pt}}\par\vspace{2mm}}
+\newcommand{\pie}[1]{\vfill{\color{azul}\rule{\linewidth}{0.4pt}}\par
+ {\footnotesize\color{gris} Sistema de reservas de hotel \hfill #1 / \totalpag}}
+\newcommand{\subtitulo}[1]{{\large\bfseries\color{azul}#1}\par}
+\newcommand{\rn}[2]{\item[\textbf{\color{verde}#1}] \textbf{#2.}}
+\newenvironment{hotellista}{\begin{itemize}\setlength{\itemsep}{0.3em}\setlength{\parskip}{0pt}\setlength{\topsep}{0.2em}}{\end{itemize}}
+\newenvironment{reglas}{\small\begin{description}\setlength{\itemsep}{0.25em}\setlength{\parskip}{0pt}\setlength{\topsep}{0.2em}}{\end{description}}
+\begin{document}
+
+\vspace*{8mm}
+{\large\color{gris} Universidad Católica Boliviana ``San Pablo''}\par
+{\color{gris} Base de Datos II (SIS-221)}\par
+\vspace{12mm}
+{\color{verde}\rule{0.55\linewidth}{1.2pt}}\par
+\vspace{4mm}
+{\Huge\bfseries\color{azul} Sistema de reservas de hotel}\par
+\vspace{3mm}
+{\LARGE\color{azul} Regla de negocio}\par
+\vspace{4mm}
+{\color{verde}\rule{0.55\linewidth}{1.2pt}}\par
+\vfill
+{\large Proyecto final}\par
+\vspace{2mm}
+\textbf{Integrantes:} Anton Jimenez\par
+\vspace{2mm}
+{\color{gris} Octubre de 2026}
+\newpage
+
+\cabecera{Descripción del negocio}{Contexto y objetivo}
+
+El hotel opera en una sola sede y ofrece alojamiento por noche en habitaciones de distintos tipos. Los huéspedes se registran en el sistema, reservan habitaciones y pagan mediante una billetera virtual con saldo en bolivianos. El personal de recepción registra el ingreso y la salida de los huéspedes y el estado de las habitaciones. El administrador gestiona habitaciones, tarifas y cuentas del personal.
+
+\vspace{2mm}
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Problemas que se atienden}
+\begin{hotellista}
+ \item Reservas superpuestas sobre una misma habitación.
+ \item Cobros duplicados o pagos sin reserva asociada.
+ \item Falta de control sobre el estado de las habitaciones.
+ \item Ausencia de registro sobre quién realiza cada operación.
+\end{hotellista}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Objetivo}
+Diseñar una base de datos transaccional en PostgreSQL que registre cuentas, reservas, pagos y estados de habitación, y que garantice el cumplimiento de las reglas de negocio mediante restricciones, funciones y procedimientos almacenados.
+\end{minipage}
+\pie{1}
+\newpage
+
+\cabecera{Alcance}{Funciones incluidas y excluidas del sistema}
+
+\begin{minipage}[t]{0.48\linewidth}
+\subtitulo{Incluye}
+\begin{hotellista}
+ \item Registro de cuentas, roles e inicio de sesión.
+ \item Billetera virtual: recargas, pagos, reembolsos y retiros.
+ \item Tipos de habitación, tarifas por noche y habitaciones.
+ \item Estados de habitación y mantenimiento programado.
+ \item Reservas, cancelaciones e inasistencias.
+ \item Registro de ingreso (\emph{check-in}) y salida (\emph{check-out}).
+ \item Registro de accesos y de operaciones por usuario.
+\end{hotellista}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}
+\subtitulo{Excluye}
+\begin{hotellista}
+ \item Pasarela de pagos, tarjetas y conexión bancaria.
+ \item Facturación fiscal e impuestos.
+ \item Restaurante, minibar y otros consumos.
+ \item Múltiples sedes, agencias y plataformas externas.
+ \item Gestión de nómina y del personal de limpieza.
+ \item Interfaz gráfica web o móvil.
+\end{hotellista}
+\end{minipage}
+\pie{2}
+\newpage
+
+\cabecera{Actores}{Roles que interactúan con la base de datos}
+
+\begin{hotellista}
+\setlength{\itemsep}{0.7em}
+ \item \textbf{Huésped.} Persona que se registra en el sistema, consulta disponibilidad, reserva habitaciones, paga con su billetera y cancela sus propias reservas.
+ \item \textbf{Recepcionista.} Empleado que verifica la identidad del huésped, registra ingresos y salidas, registra recargas y retiros de billetera en caja, crea reservas presenciales y actualiza el estado de limpieza de las habitaciones.
+ \item \textbf{Administrador.} Responsable de habitaciones, tipos y tarifas. Programa mantenimientos, crea y desbloquea cuentas del personal y registra ajustes de billetera.
+\end{hotellista}
+
+\vspace{2mm}
+Cada cuenta tiene un único rol. Un empleado que se aloja en el hotel utiliza una cuenta de huésped independiente de su cuenta de trabajo.
+\pie{3}
+\newpage
+
+\cabecera{Matriz de permisos}{Operaciones autorizadas por rol}
+
+{\small
+\begin{tabular}{@{}p{9.0cm}p{3.6cm}p{4.6cm}p{3.6cm}@{}}
+\toprule
+\textbf{Operación} & \textbf{Huésped} & \textbf{Recepcionista} & \textbf{Administrador}\\
+\midrule
+Registrar una cuenta propia & Sí & No & No\\
+Iniciar sesión y consultar disponibilidad & Sí & Sí & Sí\\
+Crear una reserva & Propia & Para un huésped registrado & No\\
+Cancelar una reserva & Propia & A solicitud del huésped & Cualquiera\\
+Registrar recarga o retiro de billetera & No & Sí & No\\
+Registrar ajuste de billetera & No & No & Sí\\
+Registrar ingreso y salida & No & Sí & No\\
+Marcar una habitación como disponible tras la limpieza & No & Sí & Sí\\
+Programar mantenimiento o retirar una habitación & No & No & Sí\\
+Gestionar tipos, tarifas, habitaciones y cuentas del personal & No & No & Sí\\
+\bottomrule
+\end{tabular}}
+\pie{4}
+\newpage
+
+\cabecera{Reglas de cuentas y acceso}{RN-01 a RN-07}
+
+\begin{reglas}
+ \rn{RN-01}{Unicidad de cuenta} Un correo electrónico y un documento de identidad corresponden a una sola cuenta.
+ \rn{RN-02}{Contraseña} La contraseña tiene un mínimo de 8 caracteres y se almacena cifrada.
+ \rn{RN-03}{Alta de cuentas} El huésped registra su propia cuenta. Las cuentas de recepcionista y administrador son creadas únicamente por el administrador.
+ \rn{RN-04}{Bloqueo} Cinco intentos fallidos consecutivos de inicio de sesión bloquean la cuenta. Solo el administrador puede desbloquearla.
+ \rn{RN-05}{Cuenta activa} Una cuenta bloqueada o dada de baja no puede iniciar sesión ni realizar operaciones.
+ \rn{RN-06}{Conservación} Las cuentas no se eliminan; se dan de baja para conservar su historial.
+ \rn{RN-07}{Trazabilidad} Cada intento de inicio de sesión registra fecha, hora y resultado. Cada reserva, movimiento de billetera, ingreso, salida y cambio de estado registra el usuario que lo realizó.
+\end{reglas}
+\pie{5}
+\newpage
+
+\cabecera{Reglas de la billetera virtual}{RN-08 a RN-14}
+
+\begin{reglas}
+ \rn{RN-08}{Billetera única} Cada cuenta de huésped tiene una sola billetera, creada con saldo cero al registrarse la cuenta.
+ \rn{RN-09}{Recarga} La recarga se realiza en efectivo en recepción y la registra el recepcionista. El sistema no utiliza pasarela de pagos.
+ \rn{RN-10}{Saldo no negativo} Ninguna operación puede dejar el saldo por debajo de cero.
+ \rn{RN-11}{Movimientos} Los tipos de movimiento son recarga, pago, reembolso, retiro y ajuste. Cada movimiento registra monto positivo, fecha, usuario responsable y, cuando corresponde, la reserva asociada.
+ \rn{RN-12}{Inmutabilidad} Los movimientos no se modifican ni se eliminan. Un error se corrige con un movimiento de ajuste registrado por el administrador.
+ \rn{RN-13}{Retiro} El huésped puede retirar su saldo en efectivo en recepción; el retiro se registra como movimiento.
+ \rn{RN-14}{Pago único} Cada reserva tiene un solo movimiento de pago.
+\end{reglas}
+\pie{6}
+\newpage
+
+\cabecera{Reglas de reservas}{RN-15 a RN-21}
+
+\begin{reglas}
+ \rn{RN-15}{Fechas} La fecha de salida es posterior a la de llegada. No se admiten reservas con fecha de llegada pasada ni con más de 30 noches.
+ \rn{RN-16}{Horarios} El ingreso se realiza desde las 14:00 de la fecha de llegada y la salida hasta las 12:00 de la fecha de salida. El día de salida no se cobra como noche.
+ \rn{RN-17}{Capacidad} La cantidad de personas no supera la capacidad del tipo de habitación.
+ \rn{RN-18}{Asignación} El huésped elige tipo de habitación, fechas y cantidad de personas. El sistema asigna una habitación de ese tipo libre durante todas las noches solicitadas; el huésped también puede elegir una habitación específica libre.
+ \rn{RN-19}{Precio} El total de la reserva es el número de noches multiplicado por la tarifa vigente al momento de confirmarla. Un cambio posterior de tarifa no modifica reservas confirmadas.
+ \rn{RN-20}{Confirmación y pago} La asignación de la habitación, el descuento del total en la billetera y la confirmación se ejecutan en una sola transacción. Si falta disponibilidad o saldo, la reserva no se registra.
+ \rn{RN-21}{Reservas simultáneas} Un huésped puede mantener varias reservas activas en fechas coincidentes, siempre que correspondan a habitaciones distintas.
+\end{reglas}
+\pie{7}
+\newpage
+
+\cabecera{Reglas de confirmación, ingreso y salida}{RN-22 a RN-26}
+
+\begin{reglas}
+ \rn{RN-22}{Confirmación automática} El sistema confirma la reserva cuando se cumplen las reglas RN-15 a RN-20. La reserva no requiere aprobación del recepcionista.
+ \rn{RN-23}{Verificación de identidad} En el ingreso, el recepcionista verifica que el documento de identidad presentado corresponda al titular de la reserva. Si el documento no coincide, el ingreso no se registra.
+ \rn{RN-24}{Condiciones de ingreso} El ingreso se registra únicamente para una reserva confirmada, en su fecha de llegada y sobre una habitación en estado Disponible.
+ \rn{RN-25}{Reasignación} Si la habitación asignada no está disponible al momento del ingreso, el recepcionista puede asignar otra habitación disponible del mismo tipo, sin cambio de precio.
+ \rn{RN-26}{Salida} El recepcionista registra la salida. La reserva pasa a Finalizada y la habitación a En limpieza.
+\end{reglas}
+
+\vspace{2mm}
+{\small La confirmación se automatiza porque sus condiciones son verificables por la base de datos. La verificación de identidad se asigna al recepcionista porque requiere la presencia del huésped.}
+\pie{8}
+\newpage
+
+\cabecera{Estados de la habitación}{RN-27 a RN-29}
+
+{\small\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}p{3.3cm}p{6.2cm}p{6.6cm}p{5.0cm}@{}}
+\toprule
+\textbf{Estado} & \textbf{Descripción} & \textbf{Se asigna cuando} & \textbf{Responsable}\\
+\midrule
+Disponible & Libre y lista para su uso & concluye la limpieza o el mantenimiento & Recepcionista o administrador\\
+Ocupada & Con un huésped alojado & se registra el ingreso & Recepcionista\\
+En limpieza & Desocupada, pendiente de preparación & se registra la salida & Sistema\\
+Mantenimiento & En reparación durante un periodo definido & inicia un mantenimiento programado & Administrador\\
+Fuera de servicio & Retirada por tiempo indefinido & se resuelve su retiro & Administrador\\
+\bottomrule
+\end{tabular}}
+
+\vspace{1mm}
+\begin{reglas}
+ \rn{RN-27}{Disponibilidad futura} El estado describe la situación actual de la habitación. La disponibilidad futura se determina por las reservas activas y los mantenimientos programados.
+ \rn{RN-28}{Restricción de estado} Una habitación Ocupada no pasa a Mantenimiento ni a Fuera de servicio sin trasladar antes al huésped.
+ \rn{RN-29}{Historial} Cada cambio de estado registra fecha, hora y usuario.
+\end{reglas}
+\pie{9}
+\newpage
+
+\cabecera{Estados de la reserva y cancelaciones}{RN-30 a RN-36}
+
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Transiciones permitidas}
+\begin{reglas}
+ \rn{RN-30}{Ingreso} Confirmada pasa a En curso al registrarse el ingreso.
+ \rn{RN-31}{Salida} En curso pasa a Finalizada al registrarse la salida.
+ \rn{RN-32}{Cancelación} Confirmada pasa a Cancelada hasta las 14:00 de la fecha de llegada.
+ \rn{RN-33}{Inasistencia} Confirmada pasa a No presentada si no se registra el ingreso hasta las 23:59 de la fecha de llegada.
+ \rn{RN-34}{Estados finales} Finalizada, Cancelada y No presentada no admiten cambios.
+\end{reglas}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\subtitulo{Reembolsos}
+\begin{reglas}
+ \rn{RN-35}{Montos} Los reembolsos se acreditan en la billetera del titular.
+\end{reglas}
+{\small
+\begin{tabular}{@{}p{6.4cm}p{3.6cm}@{}}
+\toprule
+\textbf{Situación} & \textbf{Reembolso}\\
+\midrule
+Cancelación con 48 horas o más & 100\,\%\\
+Cancelación con menos de 48 horas & 50\,\%\\
+Cancelación por parte del hotel & 100\,\%\\
+No presentada & Sin reembolso\\
+Salida anticipada & Sin reembolso\\
+\bottomrule
+\end{tabular}}
+\begin{reglas}
+ \rn{RN-36}{Liberación} Una reserva cancelada o no presentada libera la habitación para las noches restantes.
+\end{reglas}
+\end{minipage}
+\pie{10}
+\newpage
+
+\cabecera{Reglas de integridad}{RN-37 a RN-42}
+
+\begin{minipage}[t]{0.52\linewidth}
+\begin{reglas}
+ \rn{RN-37}{Habitación única} El número de habitación no se repite.
+ \rn{RN-38}{No superposición} Una habitación no puede tener dos reservas activas (Confirmada o En curso) con noches en común.
+ \rn{RN-39}{Ocupación única} Una habitación tiene como máximo una estancia en curso.
+ \rn{RN-40}{Mantenimiento} Un mantenimiento no puede superponerse con reservas activas de la misma habitación; estas se reasignan antes de programarlo.
+ \rn{RN-41}{Operación única} Cada reserva tiene un solo pago, un solo ingreso y una sola salida.
+ \rn{RN-42}{Concurrencia} Ante solicitudes simultáneas sobre la misma habitación, se confirma la primera registrada.
+\end{reglas}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}
+\subtitulo{Aplicación de RN-38}
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Reserva} & \textbf{Fechas} & \textbf{Resultado}\\
+\midrule
+A & 10 al 12 & Confirmada\\
+B & 12 al 14 & Aceptada\\
+C & 11 al 13 & Rechazada\\
+\bottomrule
+\end{tabular}}
+
+\vspace{1mm}
+{\small La reserva B se acepta porque el día 12 es la fecha de salida de A y no constituye una noche ocupada. La reserva C comparte la noche del 11 con A.}
+\end{minipage}
+\pie{11}
+\newpage
+
+\cabecera{Caso de aplicación}{Recorrido de una reserva completa}
+
+\begin{enumerate}
+\setlength{\itemsep}{0.35em}
+\setlength{\parskip}{0pt}
+ \item Un huésped registra su cuenta. El sistema crea su billetera con saldo de 0 Bs (RN-08).
+ \item El huésped entrega 600 Bs en recepción y el recepcionista registra la recarga. Saldo: 600 Bs (RN-09).
+ \item El huésped reserva una habitación doble para dos personas, del 10 al 12, con tarifa de 250 Bs por noche. El sistema asigna la habitación 204, descuenta 500 Bs y confirma la reserva. Saldo: 100 Bs (RN-18 a RN-20).
+ \item Otra solicitud de habitación doble del 11 al 13 no puede asignarse a la habitación 204 (RN-38).
+ \item El día 10, el recepcionista verifica el documento del titular y registra el ingreso. La reserva pasa a En curso y la habitación a Ocupada (RN-23, RN-24).
+ \item El día 12 se registra la salida. La reserva pasa a Finalizada y la habitación a En limpieza (RN-26).
+\end{enumerate}
+
+\vspace{1mm}
+{\small Si el huésped cancelara con tres días de anticipación, se acreditarían 500 Bs en su billetera; con un día de anticipación, 250 Bs (RN-35). Los montos son referenciales.}
+\pie{12}
+\newpage
+
+\cabecera{Entidades de información}{Datos requeridos para verificar las reglas de negocio}
+
+\begin{minipage}[t]{0.48\linewidth}
+\begin{hotellista}
+\setlength{\itemsep}{0.5em}
+ \item \textbf{Usuario.} Nombre, correo, documento de identidad, contraseña cifrada, rol y estado de la cuenta.
+ \item \textbf{Billetera.} Titular y saldo.
+ \item \textbf{Movimiento de billetera.} Tipo, monto, fecha, usuario responsable y reserva asociada.
+ \item \textbf{Tipo de habitación.} Nombre, capacidad y tarifa por noche.
+ \item \textbf{Habitación.} Número, piso, tipo y estado.
+\end{hotellista}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\begin{hotellista}
+\setlength{\itemsep}{0.5em}
+ \item \textbf{Reserva.} Titular, habitación, fechas, cantidad de personas, total, estado y usuario que la registró.
+ \item \textbf{Estancia.} Reserva, fecha y hora de ingreso y de salida, y recepcionista responsable.
+ \item \textbf{Mantenimiento.} Habitación, fechas de inicio y fin y motivo.
+ \item \textbf{Registro de accesos.} Usuario, fecha, hora y resultado.
+ \item \textbf{Historial de estados.} Habitación, estado anterior y nuevo, fecha, hora y usuario.
+\end{hotellista}
+\end{minipage}
+\pie{13}
+
+\end{document}

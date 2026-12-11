@@ -1,0 +1,78 @@
+table dim_habitacion
+	lineageTag: af715d35-cc41-4937-a453-e0fccc7f3bce
+
+	column id_dim_habitacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a59153e0-fc1e-43d7-9227-9279ac01a365
+		summarizeBy: none
+		sourceColumn: id_dim_habitacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_habitacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b2a4dcbd-14c0-4eb4-a0eb-2701b9493879
+		summarizeBy: none
+		sourceColumn: id_habitacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column numero
+		dataType: string
+		lineageTag: c03c6d89-5cbf-47b9-a271-a4237eedad0f
+		summarizeBy: none
+		sourceColumn: numero
+
+		annotation SummarizationSetBy = Automatic
+
+	column piso
+		dataType: int64
+		formatString: 0
+		lineageTag: b1959894-2a91-43b2-be99-c23d8ce4ad20
+		summarizeBy: none
+		sourceColumn: piso
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_tipo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d6ed0cc-2971-46bb-99f1-c3c061ff61fd
+		summarizeBy: none
+		sourceColumn: id_tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo
+		dataType: string
+		lineageTag: 3406aefb-141b-4acf-a7d1-458a0a767b44
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacidad
+		dataType: int64
+		formatString: 0
+		lineageTag: 40e653d7-e8ce-4fca-9ded-c8cd81286684
+		summarizeBy: none
+		sourceColumn: capacidad
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_habitacion = m
+		mode: import
+		source =
+				let
+				    Origen = PostgreSQL.Database(Servidor, BaseDatos),
+				    tabla = Origen{[Schema="dw",Item="dim_habitacion"]}[Data]
+				in
+				    tabla
+
+	annotation PBI_ResultType = Table
+

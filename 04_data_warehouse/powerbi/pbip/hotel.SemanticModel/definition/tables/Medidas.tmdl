@@ -1,0 +1,78 @@
+table Medidas
+	lineageTag: 36b20144-1fca-4417-9145-aff9cc4c1d61
+
+	measure Reservas = COUNTROWS(fact_reservas)
+		formatString: #,0
+		lineageTag: 5c4b1e39-fe81-457d-bebe-62b6dbb98120
+
+	measure 'Monto Reservado' = SUM(fact_reservas[total])
+		formatString: #,0.00
+		lineageTag: 0dc5034f-e650-4439-a129-c02e985e0562
+
+	measure 'Monto Reembolsado' = SUM(fact_reservas[monto_reembolsado])
+		formatString: #,0.00
+		lineageTag: dc5d6995-142a-4753-9e48-e23b361cf09f
+
+	measure 'Ingreso Neto' = SUM(fact_reservas[ingreso_neto])
+		formatString: #,0.00
+		lineageTag: f436d5d4-e093-48d1-9297-a86bf3d7e17e
+
+	measure 'Ticket Promedio' = DIVIDE([Ingreso Neto], [Reservas])
+		formatString: #,0.00
+		lineageTag: 1b97c52a-32b4-4acb-8c11-9f79e8183b92
+
+	measure 'Tasa de Cancelacion' = DIVIDE(SUM(fact_reservas[es_cancelada]), [Reservas])
+		formatString: 0.0%
+		lineageTag: e7082d36-31d8-46fe-ae83-0b6d1e2340fe
+
+	measure 'Tasa de No Presentacion' = DIVIDE(SUM(fact_reservas[es_no_presentada]), [Reservas])
+		formatString: 0.0%
+		lineageTag: 810f309b-27e7-48be-bdb9-ebbe3e6c1e99
+
+	measure 'Noches Ocupadas' = SUM(fact_ocupacion_diaria[noche_ocupada])
+		formatString: #,0
+		lineageTag: 9a0808dd-c9cf-4ac7-8f57-353f51cb819d
+
+	measure 'Noches Disponibles' = SUM(fact_ocupacion_diaria[noche_disponible])
+		formatString: #,0
+		lineageTag: 79700017-f042-470e-b8c1-0a009301fe2e
+
+	measure 'Noches en Mantenimiento' = SUM(fact_ocupacion_diaria[noche_mantenimiento])
+		formatString: #,0
+		lineageTag: 349f0979-efb0-41ab-bf09-57620b567956
+
+	measure Ocupacion = DIVIDE([Noches Ocupadas], [Noches Disponibles])
+		formatString: 0.0%
+		lineageTag: 417fd3b0-2d87-43d1-8e0b-b3d16606f928
+
+	measure 'Ingreso Alojamiento' = SUM(fact_ocupacion_diaria[ingreso_noche])
+		formatString: #,0.00
+		lineageTag: 15f21f65-59f9-49b5-87b6-6cf278dbc25a
+
+	measure ADR = DIVIDE([Ingreso Alojamiento], [Noches Ocupadas])
+		formatString: #,0.00
+		lineageTag: cfe0dbfc-6859-41b2-9399-a9aa191e0ef4
+
+	measure RevPAR = DIVIDE([Ingreso Alojamiento], [Noches Disponibles])
+		formatString: #,0.00
+		lineageTag: 57673a30-85fb-4caa-857f-1c6e8518a850
+
+	measure 'Reservas por Fecha de Reserva' = CALCULATE([Reservas], USERELATIONSHIP(fact_reservas[id_dim_tiempo_reserva], dim_tiempo[id_dim_tiempo]))
+		formatString: #,0
+		lineageTag: 958151dd-2b92-45c9-994a-d46cd6e85483
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: 698e4454-5db1-4b8d-a1c7-12418f5f3883
+		summarizeBy: none
+		sourceColumn: Columna
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = m
+		mode: import
+		source = #table(type table [Columna = text], {})
+
+	annotation PBI_ResultType = Table
+

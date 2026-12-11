@@ -1,0 +1,52 @@
+/* estilo comun de los manuales (A4) */
+@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+:root { --verde:#1f5a3a; --verde2:#2e7d52; --oro:#8a6a1f; --tinta:#1d2420; --gris:#5d655f; --linea:#d9ddd6; --fondo:#f5f6f1; --azul:#2456a6; --amarillo:#9a6b00; --rojo:#b3261e; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 10.2pt/1.45 "Segoe UI", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--verde); font-weight: 700; }
+h1 { font-size: 20pt; margin: 0 0 6pt; break-before: page; border-bottom: 2px solid var(--oro); padding-bottom: 4pt; }
+h1.sin-salto { break-before: avoid; }
+h2 { font-size: 13.5pt; margin: 14pt 0 5pt; break-after: avoid; }
+h3 { font-size: 11.2pt; margin: 10pt 0 4pt; break-after: avoid; color: var(--tinta); }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+li { margin: 1.5pt 0; }
+code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #eef1ec; padding: 0 2pt; border-radius: 2pt; }
+pre { font-family: Consolas, monospace; font-size: 8.6pt; background: #f2f4ef; border: 1px solid var(--linea); border-left: 3px solid var(--verde2); padding: 6pt 8pt; white-space: pre-wrap; margin: 4pt 0 8pt; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 9pt; }
+th { background: var(--verde); color: #fff; text-align: left; padding: 3.5pt 5pt; font-weight: 600; }
+td { border-bottom: 1px solid var(--linea); padding: 3pt 5pt; vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: #fafbf8; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+figure img, figure svg { max-width: 100%; max-height: 98mm; object-fit: contain; border: 1px solid var(--linea); border-radius: 3pt; }
+figure img.diag { border: 0; }
+figcaption { font-size: 8.6pt; color: var(--gris); margin-top: 3pt; text-align: center; }
+.caja { border: 1px solid var(--linea); border-left: 4px solid var(--azul); background: #f4f7fc; padding: 6pt 9pt; margin: 6pt 0 9pt; break-inside: avoid; border-radius: 3pt; }
+.caja.aviso { border-left-color: var(--amarillo); background: #fdf8ec; }
+.caja.ok { border-left-color: var(--verde2); background: #f1f8f3; }
+.caja b:first-child { display: block; margin-bottom: 2pt; }
+.pasos { counter-reset: paso; list-style: none; padding-left: 0; }
+.pasos > li { counter-increment: paso; position: relative; padding-left: 22pt; margin: 4pt 0; }
+.pasos > li::before { content: counter(paso); position: absolute; left: 0; top: 0; width: 15pt; height: 15pt; border-radius: 50%; background: var(--verde); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 15pt; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+.chip { display: inline-block; border-radius: 9pt; padding: 0 6pt; font-size: 8.4pt; font-weight: 600; border: 1px solid; }
+.c-verde { color: var(--verde2); border-color: var(--verde2); } .c-azul { color: var(--azul); border-color: var(--azul); } .c-amar { color: var(--amarillo); border-color: var(--amarillo); } .c-rojo { color: var(--rojo); border-color: var(--rojo); } .c-gris { color: var(--gris); border-color: var(--gris); }
+/* portada */
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 10mm 6mm 4mm; }
+.portada .logo { height: 46pt; }
+.portada .kicker { font-size: 10pt; letter-spacing: .18em; text-transform: uppercase; color: var(--oro); font-weight: 600; }
+.portada .titulo { font-family: Georgia, serif; font-size: 34pt; color: var(--verde); line-height: 1.1; margin: 6pt 0; }
+.portada .sub { font-size: 13pt; color: var(--gris); }
+.portada .marca { font-family: Georgia, serif; letter-spacing: .5em; font-size: 15pt; color: var(--verde); border: 2px solid var(--oro); display: inline-block; padding: 4pt 4pt 4pt 10pt; margin-bottom: 12pt; }
+.portada table td { border: 0; padding: 2pt 0; font-size: 10.5pt; }
+.portada .pie { border-top: 2px solid var(--oro); padding-top: 6pt; font-size: 9.5pt; color: var(--gris); }
+/* indice */
+.indice { columns: 2; column-gap: 18pt; font-size: 9.8pt; }
+.indice div { break-inside: avoid; margin: 1.5pt 0; }
+.indice .n1 { font-weight: 700; color: var(--verde); margin-top: 5pt; }
+.indice .n2 { padding-left: 12pt; }
+.anexo h3 { font-size: 10.5pt; margin-top: 8pt; }
+.anexo table { font-size: 8.2pt; }
+.anexo td code { font-size: 7.9pt; }
